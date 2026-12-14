@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כלים: PDF ו QR</title>
+<meta name="claude:search" content="Hebrew toolbox page that combines a PDF tool and a QR code generator under one blue header with tabs. Merge, split, convert PDF to images, sign and draw on PDFs, or build QR codes for links, WhatsApp, Instagram, WiFi or text with color, logo and caption. Everything runs in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical office tool
+   IDEA: a document desk with four trays: merge, to image, split, sign
+   PICTURE: the working tray itself, page thumbnails you can touch and arrange
+   COLOUR and TYPE: oxford blue band, white panels, magenta for the main action; Heebo
+   LAYOUT: one column, tabs under the band, cards stack on phone
+   QR tab merged in from the QR generator: same band, two columns on wide screens */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1a3a);--ink:light-dark(#0b1f4b,#e8ecf7);
+ --mute:light-dark(#5a6788,#9aa6c7);--line:light-dark(#d7ddeb,#22305a);--band:#0b1f4b;--deep:light-dark(#0b1f4b,#2a3b73);--hot:#e0115f;--soft:light-dark(#f4f6fb,#0b1430)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,Arial,sans-serif;overflow-x:clip}
+.band{background:var(--band);color:#fff;padding:clamp(22px,4vw,40px) max(5vw,16px) 0}
+.band h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:800}
+.band p{margin:8px 0 16px;color:#c4cdea;max-width:60ch;font-size:15px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;min-height:48px;padding:0 18px;border:0;border-radius:12px 12px 0 0;background:transparent;color:#c4cdea;font:500 16px Heebo,Arial,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700}
+main{max-width:860px;margin:0 auto;padding:16px max(4vw,12px) 48px}
+section.tab{display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,22px)}
+h2{margin:0 0 10px;font-size:19px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer}
+.drop.on{border-color:var(--hot)}
+.drop b{display:block;font-size:17px}.drop small{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px Heebo,Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.btn.sel,.chip[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px Heebo,Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.go{width:100%;min-height:56px;border:0;border-radius:12px;background:var(--hot);color:#fff;font:700 19px Heebo,Arial,sans-serif;cursor:pointer}
+.go:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input[type=text],input[type=number],select{font:16px Heebo,Arial,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+input[type=number]{width:90px}
+label.sw{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+label.sw input{width:20px;height:20px;accent-color:var(--hot)}
+.lbl{font-weight:500;margin:10px 0 4px}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.status{color:var(--mute);min-height:1.4em;margin-top:6px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--hot);transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
+.pg{border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:6px;position:relative}
+.pg .th{height:150px;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:light-dark(#e3e7f0,#081028)}
+.pg canvas{max-width:100%;max-height:150px;box-shadow:0 1px 4px rgba(0,0,0,.25);background:#fff}
+.pg .n{position:absolute;top:10px;inset-inline-start:10px;background:var(--deep);color:#fff;border-radius:12px;font-size:13px;font-weight:700;padding:0 8px;z-index:1}
+.pg .tag{position:absolute;top:10px;inset-inline-end:10px;background:var(--panel);color:var(--mute);border-radius:12px;font-size:12px;padding:0 8px;z-index:1}
+.pg .acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:6px}
+.ib{height:38px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;cursor:pointer;padding:0}
+.ib:disabled{opacity:.25;cursor:default}
+.pg.pick{cursor:pointer}
+.pg.pick.on{outline:3px solid var(--hot);outline-offset:-1px}
+.pg .ck{position:absolute;bottom:10px;inset-inline-end:10px;width:28px;height:28px;border-radius:50%;background:var(--panel);border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff}
+.pg.on .ck{background:var(--hot);border-color:var(--hot)}
+.fbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.fname{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ghead{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-weight:700}
+.ghead span{overflow-wrap:anywhere}
+.ghead .row{gap:6px}
+.empty{color:var(--mute);text-align:center;margin:12px 0 0}
+.res{border:2px solid var(--hot)}
+.big{font-size:clamp(30px,6vw,44px);font-weight:800;line-height:1;color:var(--hot);white-space:nowrap}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--band);color:#fff;padding:12px 18px;border-radius:12px;max-width:90vw;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.modal{position:fixed;inset:0;background:rgba(5,10,30,.72);z-index:40;display:grid;place-items:center;padding:12px}
+.mbox{background:var(--panel);border-radius:16px;padding:14px;width:min(680px,100%);max-height:96vh;overflow:auto}
+.stage{position:relative;margin:10px auto;width:max-content;max-width:100%;touch-action:none;user-select:none}
+.stage canvas{display:block;max-width:100%}
+.crop{position:absolute;border:2px solid var(--hot);box-shadow:0 0 0 9999px rgba(0,0,0,.45);cursor:move;touch-action:none}
+.crop i{position:absolute;width:26px;height:26px;background:var(--hot);border:3px solid #fff;border-radius:50%;touch-action:none}
+.crop i[data-h=nw]{top:-13px;left:-13px}.crop i[data-h=ne]{top:-13px;right:-13px}.crop i[data-h=sw]{bottom:-13px;left:-13px}.crop i[data-h=se]{bottom:-13px;right:-13px}
+.stagewrap{overflow:hidden}
+#pad{width:100%;height:170px;border:2px dashed var(--line);border-radius:12px;background:#fff;touch-action:none;display:block}
+#sigPreview{max-height:70px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px}
+.pv{position:relative;margin:10px auto 0;touch-action:pan-y;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.pv canvas{display:block;width:100%}
+.pv #dOver{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.place{position:absolute;border:2px dashed var(--hot);touch-action:none;cursor:move}
+.place img{width:100%;height:100%;display:block;pointer-events:none}
+.place .x{position:absolute;top:-16px;right:-16px;width:30px;height:30px;border-radius:50%;background:var(--hot);color:#fff;border:2px solid #fff;font-size:14px;cursor:pointer;padding:0}
+.place .rz{position:absolute;bottom:-14px;left:-14px;width:28px;height:28px;border-radius:50%;background:var(--deep);border:3px solid #fff;cursor:nesw-resize;touch-action:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#t-qr .go{flex:1;width:auto;min-height:52px;font-size:18px}
+#t-qr .go.alt{background:var(--deep)}
+#t-qr label.f{display:block;font-weight:500;margin:12px 0 4px}
+#t-qr input[type=text],#t-qr input[type=tel],#t-qr input[type=url],#t-qr textarea{width:100%;font:16px Heebo,Arial,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+#t-qr textarea{min-height:80px;resize:vertical}
+#t-qr input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:3px}
+textarea:focus-visible,input[type=color]:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+@media(max-width:720px){section#t-qr{grid-template-columns:minmax(0,1fr)}}
+.ltr{direction:ltr;text-align:left}
+.qrbox{display:grid;place-items:center;background:var(--soft);border-radius:12px;padding:16px;aspect-ratio:1}
+#qr{width:100%;max-width:360px;height:auto;image-rendering:pixelated;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+#t-qr .empty{color:var(--mute);text-align:center;margin:0}
+.what{font-size:13px;color:var(--mute);margin-top:10px;word-break:break-all;direction:ltr;text-align:center}
+.hist{display:grid;gap:6px;margin-top:8px}
+.hist button{display:flex;justify-content:space-between;gap:10px;text-align:start;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:15px Heebo,Arial,sans-serif;cursor:pointer}
+.hist small{color:var(--mute);direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.logoPrev{height:44px;border-radius:8px;border:1px solid var(--line)}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>if(!window.qrcode)document.write('<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"><\/script>')</script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<header class="band">
+ <h1>כלים: PDF ו QR</h1>
+ <p>הכל קורה בתוך הטלפון או המחשב שלך, שום קובץ או פרט לא נשלח לשום מקום.</p>
+ <nav class="tabs" role="tablist">
+  <button role="tab" data-tab="merge" aria-selected="true">איחוד</button>
+  <button role="tab" data-tab="toimg" aria-selected="false">PDF לתמונה</button>
+  <button role="tab" data-tab="split" aria-selected="false">פיצול</button>
+  <button role="tab" data-tab="sign" aria-selected="false">חתימה</button>
+  <button role="tab" data-tab="draw" aria-selected="false">ציור והסתרה</button>
+  <button role="tab" data-tab="qr" aria-selected="false">קוד QR</button>
+ </nav>
+</header>
+<main>
+
+<!-- MERGE -->
+<section class="tab" id="t-merge">
+ <div class="card">
+  <h2>1. קבצים ועמודים</h2>
+  <div class="drop" data-input="mPick" tabindex="0" role="button"><b>הוספת קבצים</b><small>PDF ותמונות. אפשר להוסיף עוד בכל שלב</small></div>
+  <input type="file" id="mPick" accept="application/pdf,image/*,.pdf" multiple hidden>
+  <div class="grid" id="mGrid"></div>
+  <p class="empty" id="mEmpty">עוד לא נבחרו קבצים</p>
+  <p class="hint" id="mHelp" hidden>↻ סיבוב · ✎ עריכת תמונה (חיתוך, סיבוב, סריקה) · → ← הזזה · ✕ מחיקה</p>
+ </div>
+ <div class="card">
+  <h2>2. סידור תמונות בעמוד</h2>
+  <div class="lbl">כמה תמונות בכל עמוד</div>
+  <div class="row" id="mPer"><button class="chip" data-v="1" aria-pressed="true">אחת</button><button class="chip" data-v="2" aria-pressed="false">שתיים</button><button class="chip" data-v="4" aria-pressed="false">ארבע</button></div>
+  <div class="lbl">גודל התמונה בעמוד</div>
+  <div class="row" id="mFit"><button class="chip" data-v="margin" aria-pressed="true">עם שוליים</button><button class="chip" data-v="full" aria-pressed="false">כל העמוד</button><button class="chip" data-v="small" aria-pressed="false">קטנה במרכז</button></div>
+  <p class="hint">שתיים בעמוד מתאים לתעודת זהות מקדימה ומאחור. התמונות מתחברות לפי הסדר שלהן ברשימה.</p>
+ </div>
+ <div class="card">
+  <h2>3. גודל ושם</h2>
+  <label class="sw"><input type="checkbox" id="mComp"> להקטין את הגודל</label>
+  <div id="mCompOpts" hidden>
+   <div>גודל מקסימלי שהאתר מקבל:</div>
+   <div class="row" id="mTarget" style="margin-top:6px">
+    <button class="chip" data-v="1" aria-pressed="false">1 MB</button><button class="chip" data-v="2" aria-pressed="true">2 MB</button><button class="chip" data-v="3" aria-pressed="false">3 MB</button><button class="chip" data-v="5" aria-pressed="false">5 MB</button><button class="chip" data-v="10" aria-pressed="false">10 MB</button>
+    <span class="row" style="gap:6px"><input type="number" id="mCustom" min="0.1" step="0.1" placeholder="אחר" inputmode="decimal"> MB</span>
+   </div>
+   <p class="hint">בקובץ מוקטן אי אפשר לסמן ולהעתיק טקסט, אבל הוא נראה ונקרא רגיל.</p>
+  </div>
+  <div class="lbl">שם הקובץ</div>
+  <input type="text" id="mName" value="מסמכים מאוחדים" style="width:100%">
+ </div>
+ <div><button class="go" id="mGo" disabled>יצירת קובץ PDF</button><div class="status" id="mStatus"></div><div class="bar"><i id="mProg"></i></div></div>
+ <div class="card res" id="mRes" hidden><div class="big" id="mSize"></div><div class="hint" id="mSub"></div><div class="row" style="margin-top:12px"><button class="btn sel" id="mDl">הורדת הקובץ</button></div><p class="hint" id="mNote"></p></div>
+</section>
+
+<!-- PDF TO IMAGE -->
+<section class="tab" id="t-toimg" hidden>
+ <div class="card">
+  <h2>1. בחירת קבצי PDF</h2>
+  <div class="drop" data-input="iPick" tabindex="0" role="button"><b>בחירת קבצי PDF</b><small>אפשר כמה קבצים, ולהוסיף עוד בכל שלב. אחר כך מסמנים עמודים</small></div>
+  <input type="file" id="iPick" accept="application/pdf,.pdf" multiple hidden>
+  <div class="row" id="iSelBar" style="margin-top:12px" hidden><button class="btn" data-sel="all">סמן הכל</button><button class="btn" data-sel="none">נקה סימון</button><button class="btn" data-clear="i">הסרת כל הקבצים</button><span class="hint" id="iCount" style="margin:0"></span></div>
+  <div class="grid" id="iGrid"></div>
+ </div>
+ <div class="card">
+  <h2>2. סוג ואיכות</h2>
+  <div class="row" id="iFmt"><button class="chip" data-v="jpg" aria-pressed="true">JPG</button><button class="chip" data-v="png" aria-pressed="false">PNG</button></div>
+  <div class="lbl">איכות</div>
+  <div class="row" id="iDpi"><button class="chip" data-v="110" aria-pressed="false">רגילה, קובץ קטן</button><button class="chip" data-v="170" aria-pressed="true">גבוהה</button><button class="chip" data-v="300" aria-pressed="false">מקסימלית</button></div>
+  <p class="hint">עמוד אחד יורד כתמונה. כמה עמודים, גם מכמה קבצים, יורדים יחד בקובץ ZIP אחד.</p>
+ </div>
+ <div><button class="go" id="iGo" disabled>הורדת תמונות</button><div class="status" id="iStatus"></div><div class="bar"><i id="iProg"></i></div></div>
+</section>
+
+<!-- SPLIT -->
+<section class="tab" id="t-split" hidden>
+ <div class="card">
+  <h2>1. בחירת קבצי PDF</h2>
+  <div class="drop" data-input="sPick" tabindex="0" role="button"><b>בחירת קבצי PDF</b><small>אפשר כמה קבצים, ולהוסיף עוד בכל שלב. אחר כך מסמנים עמודים</small></div>
+  <input type="file" id="sPick" accept="application/pdf,.pdf" multiple hidden>
+  <div class="row" id="sSelBar" style="margin-top:12px" hidden><button class="btn" data-sel="all">סמן הכל</button><button class="btn" data-sel="none">נקה סימון</button><button class="btn" data-clear="s">הסרת כל הקבצים</button><span class="hint" id="sCount" style="margin:0"></span></div>
+  <div class="grid" id="sGrid"></div>
+ </div>
+ <div class="card">
+  <h2>2. מה לעשות עם העמודים שסימנת</h2>
+  <div class="row" id="sMode" style="flex-direction:column;align-items:stretch">
+   <button class="chip" data-v="one" aria-pressed="true">להוציא אותם לקובץ אחד</button>
+   <button class="chip" data-v="each" aria-pressed="false">כל עמוד לקובץ נפרד</button>
+   <button class="chip" data-v="drop" aria-pressed="false">למחוק אותם ולשמור את השאר</button>
+  </div>
+  <p class="hint">עם כמה קבצים: "קובץ אחד" מחבר את כל העמודים שסימנת לקובץ אחד. "למחוק" שומר כל קובץ בנפרד בלי העמודים שסימנת. כמה קבצים יורדים יחד ב ZIP.</p>
+ </div>
+ <div class="card" id="sOrderCard" hidden>
+  <h2>3. סדר העמודים בקובץ</h2>
+  <p class="hint" style="margin-top:0">כך ייראה הקובץ שתוריד. מזיזים עמוד עם החצים. עמוד שמסמנים עכשיו נכנס לסוף.</p>
+  <div class="grid" id="sOrder"></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="sOrderReset">חזרה לסדר של הקבצים</button></div>
+ </div>
+ <div><button class="go" id="sGo" disabled>יצירת קבצים</button><div class="status" id="sStatus"></div></div>
+</section>
+
+<!-- SIGN -->
+<section class="tab" id="t-sign" hidden>
+ <div class="card">
+  <h2>1. בחירת קבצי PDF</h2>
+  <div class="drop" data-input="gPick" tabindex="0" role="button"><b>בחירת קבצי PDF לחתימה</b><small>אפשר כמה קבצים, ולהוסיף עוד בכל שלב</small></div>
+  <input type="file" id="gPick" accept="application/pdf,.pdf" multiple hidden>
+  <div id="gFiles"></div>
+ </div>
+ <div class="card">
+  <h2>2. החתימה שלך</h2>
+  <canvas id="pad"></canvas>
+  <div class="row" style="margin-top:8px">
+   <button class="btn" id="padClear">ניקוי</button>
+   <button class="chip" data-ink="#111111" aria-pressed="true">שחור</button>
+   <button class="chip" data-ink="#1a3fb5" aria-pressed="false">כחול</button>
+   <button class="btn" id="sigUpBtn">תמונה של חתימה</button>
+   <input type="file" id="sigUp" accept="image/*" hidden>
+  </div>
+  <p class="hint">חותמים באצבע או בעכבר בתוך המסגרת. אפשר גם לצלם חתימה על דף לבן, והרקע יוסר לבד.</p>
+  <div class="row" style="margin-top:8px"><button class="btn sel" id="sigUse">שימוש בחתימה הזאת</button><img id="sigPreview" alt="החתימה שנבחרה" hidden></div>
+  <label class="sw"><input type="checkbox" id="sigRemember"> לזכור את החתימה במכשיר הזה</label>
+  <div class="lbl">טקסט להוספה (שם, תאריך, תעודת זהות)</div>
+  <div class="row"><input type="text" id="gText" style="flex:1" placeholder="ישראל ישראלי"><button class="btn" id="gDate">תאריך היום</button></div>
+ </div>
+ <div class="card" id="gViewCard" hidden>
+  <h2>3. מיקום על הדף</h2>
+  <div class="row" id="gFileRow" hidden style="margin-bottom:10px"><span>קובץ:</span><select id="gFileSel" style="flex:1;min-width:0"></select></div>
+  <div class="row"><button class="btn sel" id="gAddSig">הוספת חתימה לעמוד</button><button class="btn" id="gAddText">הוספת הטקסט לעמוד</button><button class="btn" id="gCopyAll" hidden>העתקה לכל הקבצים</button></div>
+  <p class="hint" id="gCopyHint" hidden>"העתקה לכל הקבצים" שמה את החתימות והטקסט של הקובץ הזה באותו מקום ובאותו עמוד בכל שאר הקבצים. אחר כך אפשר לעבור קובץ קובץ ולתקן.</p>
+  <p class="hint">גוררים כדי להזיז, העיגול בפינה משנה גודל, ✕ מוחק.</p>
+  <div class="row" style="justify-content:center;margin-top:10px"><button class="ib" id="gNext" style="width:52px" aria-label="העמוד הבא">→</button><span id="gPageLbl"></span><button class="ib" id="gPrev" style="width:52px" aria-label="העמוד הקודם">←</button></div>
+  <div class="pv" id="gPv"><canvas id="gCanvas"></canvas></div>
+ </div>
+ <div><button class="go" id="gGo" disabled>שמירת המסמכים החתומים</button><div class="status" id="gStatus"></div></div>
+</section>
+<!-- DRAW -->
+<section class="tab" id="t-draw" hidden>
+ <div class="card">
+  <h2>1. בחירת קבצים</h2>
+  <div class="drop" data-input="dPick" tabindex="0" role="button"><b>בחירת קבצי PDF או תמונות</b><small>אפשר כמה קבצים, ולהוסיף עוד בכל שלב</small></div>
+  <input type="file" id="dPick" accept="application/pdf,.pdf,image/*" multiple hidden>
+  <div id="dFiles"></div>
+ </div>
+ <div class="card" id="dViewCard" hidden>
+  <h2>2. ציור על הדף</h2>
+  <div class="row" id="dFileRow" hidden style="margin-bottom:10px"><span>קובץ:</span><select id="dFileSel" style="flex:1;min-width:0"></select></div>
+  <div class="row" id="dTool"><button class="chip" data-v="rect" aria-pressed="true">⬛ הסתרה</button><button class="chip" data-v="mark" aria-pressed="false">🖍 מרקר</button><button class="chip" data-v="pen" aria-pressed="false">✏ עט</button></div>
+  <div class="row" style="margin-top:8px" id="dColorRow" hidden>
+   <span id="dColors"></span>
+   <span class="row" id="dWidth" style="gap:6px"><button class="chip" data-v="1" aria-pressed="false">דק</button><button class="chip" data-v="2" aria-pressed="true">בינוני</button><button class="chip" data-v="4" aria-pressed="false">עבה</button></span>
+  </div>
+  <p class="hint" id="dToolHint">גוררים מלבן על מה שרוצים להסתיר.</p>
+  <div class="row" style="margin-top:8px"><button class="btn" id="dUndo">↶ ביטול אחרון</button><button class="btn" id="dClear">ניקוי העמוד</button></div>
+  <div class="row" style="justify-content:center;margin-top:10px"><button class="ib" id="dNext" style="width:52px" aria-label="העמוד הקודם">→</button><span id="dPageLbl"></span><button class="ib" id="dPrev" style="width:52px" aria-label="העמוד הבא">←</button></div>
+  <div class="pv" id="dPv"><canvas id="dCanvas"></canvas><canvas id="dOver"></canvas></div>
+ </div>
+ <div><button class="go" id="dGo" disabled>שמירת הקובץ</button><div class="status" id="dStatus"></div>
+ <p class="hint">עמוד שיש בו הסתרה נשמר כתמונה, כדי שאי אפשר יהיה להעתיק או לשחזר את מה שמתחת. בעמוד כזה אי אפשר לסמן טקסט. עמודים עם מרקר או עט בלבד נשארים רגילים.</p></div>
+</section>
+<!-- QR -->
+<section class="tab" id="t-qr" hidden>
+ <div class="card">
+  <h2>לאן הקוד יוביל</h2>
+  <div class="row" id="types">
+   <button class="chip" data-t="url" aria-pressed="true">קישור</button>
+   <button class="chip" data-t="ig" aria-pressed="false">אינסטגרם</button>
+   <button class="chip" data-t="wa" aria-pressed="false">וואטסאפ</button>
+   <button class="chip" data-t="wifi" aria-pressed="false">רשת WiFi</button>
+   <button class="chip" data-t="text" aria-pressed="false">טקסט</button>
+  </div>
+
+  <div data-p="url"><label class="f" for="url">הקישור</label><input type="url" id="url" class="ltr" placeholder="https://example.com" inputmode="url"><p class="hint">אפשר להדביק כל קישור: אתר, גלריה, סרטון, טופס, מיקום בוויז.</p></div>
+  <div data-p="ig" hidden><label class="f" for="ig">שם המשתמש באינסטגרם</label><input type="text" id="ig" class="ltr" placeholder="username" autocapitalize="off"><p class="hint">בלי @. הכלי זוכר את השם לפעם הבאה.</p></div>
+  <div data-p="wa" hidden>
+   <label class="f" for="wa">מספר טלפון</label><input type="tel" id="wa" class="ltr" placeholder="050 123 4567" inputmode="tel">
+   <label class="f" for="waMsg">הודעה מוכנה (לא חובה)</label><input type="text" id="waMsg" placeholder="היי, אשמח לשמוע פרטים על צילום">
+   <p class="hint">מי שסורק יגיע ישר לשיחה איתך, עם ההודעה כבר כתובה.</p>
+  </div>
+  <div data-p="wifi" hidden>
+   <label class="f" for="ssid">שם הרשת</label><input type="text" id="ssid" class="ltr">
+   <label class="f" for="pass">סיסמה</label><input type="text" id="pass" class="ltr" autocomplete="off">
+   <p class="hint">אורחים סורקים ומתחברים בלי להקליד סיסמה.</p>
+  </div>
+  <div data-p="text" hidden><label class="f" for="txt">הטקסט</label><textarea id="txt"></textarea></div>
+
+  <h2 style="margin-top:20px">עיצוב</h2>
+  <div class="row"><label for="color">צבע</label><input type="color" id="color" value="#000000">
+   <button class="btn" id="logoBtn">לוגו במרכז</button><input type="file" id="logo" accept="image/*" hidden><img class="logoPrev" id="logoPrev" alt="הלוגו" hidden><button class="btn" id="logoDel" hidden>הסרת לוגו</button></div>
+  <p class="hint">צבע כהה על רקע לבן נסרק הכי טוב. לוגו קטן במרכז לא פוגע בסריקה.</p>
+  <label class="f" for="cap">כיתוב מתחת לקוד (לא חובה)</label><input type="text" id="cap" placeholder="סרקו לאינסטגרם">
+ </div>
+
+ <div class="card">
+  <div class="qrbox"><canvas id="qr" width="1000" height="1000" hidden></canvas><div class="empty" id="qrEmpty">הקוד יופיע כאן</div></div>
+  <div class="what" id="what"></div>
+  <div class="row" style="margin-top:12px"><button class="go" id="dlPng">הורדת תמונה</button><button class="go alt" id="dlSvg">קובץ להדפסה</button></div>
+  <p class="hint">SVG נשאר חד בכל גודל, גם על שלט גדול. בדוק תמיד סריקה אחת עם הטלפון לפני הדפסה.</p>
+  <h2 style="margin-top:18px">קודים אחרונים</h2>
+  <div class="hist" id="hist"></div>
+ </div>
+</section>
+
+</main>
+
+<div class="modal" id="ed" hidden>
+ <div class="mbox">
+  <h2>עריכת תמונה</h2>
+  <div class="row"><button class="btn" id="edL">↺ סיבוב</button><button class="btn" id="edR">↻ סיבוב</button><button class="btn" id="edScan">מראה סריקה</button><button class="btn" id="edReset">ביטול חיתוך</button></div>
+  <p class="hint">גוררים את העיגולים בפינות כדי לחתוך.</p>
+  <div class="stagewrap"><div class="stage" id="edStage"><canvas id="edCanvas"></canvas><div class="crop" id="edCrop"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
+  <div class="row" style="justify-content:flex-start"><button class="btn sel" id="edOk">שמירה</button><button class="btn" id="edCancel">ביטול</button></div>
+ </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=b=>b>=1048576?(b/1048576).toFixed(2)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+const baseName=n=>n.replace(/\.[^.]+$/,'');
+const cleanName=(n,ext)=>{n=(n||'קובץ').trim().replace(/[\\/:*?"<>|]/g,' ');return new RegExp('\\.'+ext+'$','i').test(n)?n:n+'.'+ext};
+let downloads=null;let toastT;
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,4000)}
+function prog(k,t,p){$(k+'Status').textContent=t;if($(k+'Prog'))$(k+'Prog').style.width=(p||0)+'%'}
+async function save(name,data){
+ const blob=data instanceof Blob?data:new Blob([data]);
+ if(downloads){
+  try{await downloads.save({filename:name,data:blob});toast('הקובץ נשמר');return}
+  catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='host_unavailable'){toast('באפליקציה הזאת אי אפשר לשמור קבצים. פתח את הקישור בדפדפן');return}}
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+const libsOk=()=>{if(!window.PDFLib||!window.pdfjsLib){toast('הכלי לא נטען עד הסוף. רענן את הדף');return false}return true};
+const openPdf=bytes=>pdfjsLib.getDocument({data:bytes.slice(),isEvalSupported:false}).promise;
+let chain=Promise.resolve();const enqueue=f=>(chain=chain.then(f,f));
+async function renderPage(doc,n,width,extraRot=0){
+ const page=await doc.getPage(n);const rot=(page.rotate+extraRot)%360;
+ const v1=page.getViewport({scale:1,rotation:rot});const vp=page.getViewport({scale:width/v1.width,rotation:rot});
+ const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ await page.render({canvasContext:x,viewport:vp}).promise;return c;
+}
+function loadImg(file){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
+const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+function chips(id,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$(id).querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));cb&&cb(b.dataset.v)})}
+const chipVal=id=>$(id).querySelector('.chip[aria-pressed=true]').dataset.v;
+document.querySelectorAll('.drop').forEach(d=>{
+ const inp=$(d.dataset.input);
+ d.onclick=()=>inp.click();d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+ ['dragenter','dragover'].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add('on')}));
+ ['dragleave','drop'].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.remove('on')}));
+ d.addEventListener('drop',e=>inp.onchange({target:{files:e.dataTransfer.files,value:''}}));
+});
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ document.querySelectorAll('.tabs button').forEach(t=>t.setAttribute('aria-selected',t===b));
+ document.querySelectorAll('section.tab').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.tab);
+ if(b.dataset.tab==='sign')setTimeout(sizePad,0);if(b.dataset.tab==='draw'&&DF())setTimeout(dShow,0);
+};
+
+/* ---------- image processing ---------- */
+function scanify(c){
+ const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),a=d.data,h=new Uint32Array(256),n=a.length/4;
+ for(let i=0;i<a.length;i+=4){const g=(a[i]*.299+a[i+1]*.587+a[i+2]*.114)|0;a[i]=g;h[g]++}
+ const pct=p=>{let s=0;for(let v=0;v<256;v++){s+=h[v];if(s>=n*p)return v}return 255};
+ const lo=pct(.02);let hi=pct(.6);if(hi-lo<40)hi=Math.min(255,lo+40);
+ for(let i=0;i<a.length;i+=4){let v=(a[i]-lo)/(hi-lo);v=v<0?0:v>1?1:v;v=Math.pow(v,1.8)*255;a[i]=a[i+1]=a[i+2]=v}
+ x.putImageData(d,0,0);
+}
+function rotated(img,rot,k){
+ const w=img.naturalWidth*k,h=img.naturalHeight*k,sw=rot%180!==0;
+ const c=document.createElement('canvas');c.width=Math.round(sw?h:w);c.height=Math.round(sw?w:h);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ x.translate(c.width/2,c.height/2);x.rotate(rot*Math.PI/180);x.drawImage(img,-w/2,-h/2,w,h);return c;
+}
+function processImg(p,maxSide){
+ const cr=p.crop||{x:0,y:0,w:1,h:1},big=Math.max(p.img.naturalWidth,p.img.naturalHeight);
+ const k=Math.min(1,maxSide/(big*Math.max(cr.w,cr.h)));
+ const r=rotated(p.img,p.rot,k);
+ const sx=cr.x*r.width,sy=cr.y*r.height,sw=cr.w*r.width,sh=cr.h*r.height;
+ const s=Math.min(1,maxSide/Math.max(sw,sh));
+ const c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*s));c.height=Math.max(1,Math.round(sh*s));
+ c.getContext('2d').drawImage(r,sx,sy,sw,sh,0,0,c.width,c.height);r.width=0;
+ if(p.scan)scanify(c);return c;
+}
+
+/* ---------- MERGE ---------- */
+const M={files:[],pages:[]};let uid=0;let target=2;
+$('mPick').onchange=async e=>{
+ const list=[...e.target.files];e.target.value='';if(!libsOk())return;
+ for(const f of list){
+  try{
+   if(isPdf(f)){
+    const bytes=new Uint8Array(await f.arrayBuffer());const doc=await openPdf(bytes);
+    const fi=M.files.push({name:f.name,bytes,doc})-1;
+    for(let i=0;i<doc.numPages;i++)M.pages.push({id:++uid,type:'pdf',file:fi,idx:i,rot:0});
+   }else if(f.type.startsWith('image/')||/\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(f.name)){
+    const img=await loadImg(f);M.pages.push({id:++uid,type:'img',img,name:f.name,rot:0,crop:null,scan:false});
+   }else toast('סוג קובץ לא נתמך: '+f.name);
+  }catch(err){console.error(err);toast('לא הצלחתי לקרוא את '+f.name)}
+ }
+ renderMerge();
+};
+function thumbFor(p){
+ if(p.thumb)return Promise.resolve(p.thumb);
+ if(p.type==='img'){p.thumb=processImg(p,320);return Promise.resolve(p.thumb)}
+ return enqueue(async()=>{p.thumb=await renderPage(M.files[p.file].doc,p.idx+1,200,p.rot);return p.thumb});
+}
+function renderMerge(){
+ const g=$('mGrid'),P=M.pages;
+ $('mEmpty').hidden=P.length>0;$('mHelp').hidden=!P.length;$('mGo').disabled=!P.length;$('mRes').hidden=true;
+ g.innerHTML=P.map((p,i)=>`<div class="pg" data-id="${p.id}"><span class="n">${i+1}</span><span class="tag">${p.type==='img'?'תמונה':'PDF'}</span><div class="th"></div><div class="acts">
+  <button class="ib" data-a="prev" ${i===0?'disabled':''} aria-label="הזזה אחורה">→</button>
+  <button class="ib" data-a="rot" aria-label="סיבוב">↻</button>
+  <button class="ib" data-a="edit" ${p.type!=='img'?'disabled':''} aria-label="עריכת תמונה">✎</button>
+  <button class="ib" data-a="del" aria-label="מחיקה">✕</button>
+  <button class="ib" data-a="next" ${i===P.length-1?'disabled':''} aria-label="הזזה קדימה">←</button></div></div>`).join('');
+ P.forEach(p=>thumbFor(p).then(c=>{const s=g.querySelector(`[data-id="${p.id}"] .th`);if(s&&!s.firstChild)s.appendChild(c)}).catch(()=>{}));
+}
+$('mGrid').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;const id=+b.closest('.pg').dataset.id,P=M.pages,i=P.findIndex(p=>p.id===id),p=P[i];
+ const a=b.dataset.a;
+ if(a==='del')P.splice(i,1);
+ else if(a==='prev'||a==='next'){const j=a==='prev'?i-1:i+1;[P[i],P[j]]=[P[j],P[i]]}
+ else if(a==='rot'){p.rot=(p.rot+90)%360;if(p.type==='img')p.crop=null;p.thumb=null}
+ else if(a==='edit'){openEditor(p);return}
+ renderMerge();
+};
+chips('mPer');chips('mFit');chips('mTarget',v=>{target=+v;$('mCustom').value=''});
+$('mCustom').oninput=e=>{const v=parseFloat(e.target.value);if(v>0){target=v;$('mTarget').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'))}};
+$('mComp').onchange=e=>{$('mCompOpts').hidden=!e.target.checked};
+
+async function embedImg(out,p){const c=processImg(p,2400);const b=await toBlob(c,'image/jpeg',.88);c.width=0;return out.embedJpg(new Uint8Array(await b.arrayBuffer()))}
+async function placeImages(out,imgs,per,fit){
+ const A=[595.28,841.89];
+ if(per===1){
+  const im=imgs[0];let [pw,ph]=im.width>im.height?[A[1],A[0]]:A;
+  if(fit==='full'){const s=Math.min(pw/im.width,ph/im.height);pw=im.width*s;ph=im.height*s}
+  const page=out.addPage([pw,ph]);drawFit(page,im,0,0,pw,ph,fit);return;
+ }
+ const [pw,ph]=A,page=out.addPage([pw,ph]),m=fit==='full'?8:28,gap=fit==='full'?8:18;
+ const cols=per===4?2:1,rows=2,cw=(pw-2*m-(cols-1)*gap)/cols,ch=(ph-2*m-(rows-1)*gap)/rows;
+ imgs.forEach((im,k)=>{const c=k%cols,r=Math.floor(k/cols);drawFit(page,im,pw-m-(c+1)*cw-c*gap,ph-m-(r+1)*ch-r*gap,cw,ch,fit==='small'?'small':'cell')});
+}
+function drawFit(page,im,x,y,w,h,fit){
+ const m=fit==='margin'?28:0;let s=Math.min((w-2*m)/im.width,(h-2*m)/im.height);if(fit==='small')s*=.6;
+ const iw=im.width*s,ih=im.height*s;page.drawImage(im,{x:x+(w-iw)/2,y:y+(h-ih)/2,width:iw,height:ih});
+}
+const LEVELS=[[150,.82],[130,.72],[110,.62],[96,.55],[85,.48],[72,.4],[60,.32],[50,.25]];
+async function rasterize(bytes,dpi,q,label){
+ const doc=await openPdf(bytes);const out=await PDFLib.PDFDocument.create();
+ for(let i=1;i<=doc.numPages;i++){
+  prog('m',`${label} עמוד ${i} מתוך ${doc.numPages}`,i/doc.numPages*100);
+  const page=await doc.getPage(i);const base=page.getViewport({scale:1});
+  let sc=dpi/72;const L=Math.max(base.width,base.height)*sc;if(L>3500)sc*=3500/L;
+  const vp=page.getViewport({scale:sc});const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await page.render({canvasContext:x,viewport:vp}).promise;
+  const b=await toBlob(c,'image/jpeg',q);c.width=0;const jpg=await out.embedJpg(new Uint8Array(await b.arrayBuffer()));
+  out.addPage([base.width,base.height]).drawImage(jpg,{x:0,y:0,width:base.width,height:base.height});page.cleanup();
+ }
+ await doc.destroy();return out.save({useObjectStreams:true});
+}
+let mResult=null;
+$('mGo').onclick=async()=>{
+ if(!libsOk())return;$('mGo').disabled=true;$('mRes').hidden=true;
+ try{
+  const {PDFDocument,degrees}=PDFLib,out=await PDFDocument.create(),libDocs={};
+  const per=+chipVal('mPer'),fit=chipVal('mFit'),P=M.pages;
+  for(let i=0;i<P.length;){
+   prog('m',`בונה עמוד ${i+1} מתוך ${P.length}`,i/P.length*100);
+   const p=P[i];
+   if(p.type==='pdf'){
+    const src=libDocs[p.file]||(libDocs[p.file]=await PDFDocument.load(M.files[p.file].bytes,{ignoreEncryption:true}));
+    const [pg]=await out.copyPages(src,[p.idx]);if(p.rot)pg.setRotation(degrees((pg.getRotation().angle+p.rot)%360));out.addPage(pg);i++;
+   }else{
+    const grp=[];while(i<P.length&&P[i].type==='img'&&grp.length<per)grp.push(P[i++]);
+    const ims=[];for(const g of grp)ims.push(await embedImg(out,g));
+    await placeImages(out,ims,per,fit);
+   }
+  }
+  let bytes=await out.save({useObjectStreams:true});const merged=bytes.length;let note='',warn=false;
+  if($('mComp').checked){
+   const limit=target*1048576;
+   if(merged<=limit)note=`הקובץ כבר קטן מ ${target} MB, אז שמרתי על איכות מלאה.`;
+   else{let best=bytes;
+    for(let l=0;l<LEVELS.length;l++){const r=await rasterize(bytes,LEVELS[l][0],LEVELS[l][1],`מקטין (ניסיון ${l+1}):`);if(r.length<best.length)best=r;if(r.length<=limit)break}
+    if(best.length>limit){warn=true;note=`לא הצלחתי להגיע ל ${target} MB. זה הכי קטן שאפשר בלי לפגוע בקריאוּת. אפשר לפצל לכמה קבצים בלשונית פיצול.`}
+    else note=`הוקטן מ ${fmt(merged)} ונכנס במגבלה של ${target} MB.`;bytes=best}
+  }
+  const n=(await PDFDocument.load(bytes,{ignoreEncryption:true})).getPageCount();
+  mResult={bytes,name:cleanName($('mName').value,'pdf')};
+  $('mSize').textContent=fmt(bytes.length);$('mSub').textContent=`${n} עמודים · ${mResult.name}`;
+  $('mNote').textContent=note;$('mNote').style.color=warn?'var(--hot)':'';
+  $('mRes').hidden=false;prog('m','מוכן!',100);$('mRes').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }catch(e){console.error(e);prog('m','משהו השתבש. נסה להסיר את הקובץ האחרון שהוספת ולנסות שוב.',0)}
+ $('mGo').disabled=false;
+};
+$('mDl').onclick=()=>mResult&&save(mResult.name,mResult.bytes);
+
+/* ---------- image editor ---------- */
+let ED=null;
+function openEditor(p){ED={p,rot:p.rot,crop:p.crop?{...p.crop}:{x:0,y:0,w:1,h:1},scan:p.scan};$('ed').hidden=false;drawEd()}
+function drawEd(){
+ const c=$('edCanvas'),maxW=Math.min(640,$('ed').querySelector('.mbox').clientWidth-28),maxH=window.innerHeight*.55;
+ const img=ED.p.img,sw=ED.rot%180!==0,w=sw?img.naturalHeight:img.naturalWidth,h=sw?img.naturalWidth:img.naturalHeight;
+ const s=Math.min(maxW/w,maxH/h,1),dpr=Math.min(2,window.devicePixelRatio||1);
+ const r=rotated(img,ED.rot,s*dpr);c.width=r.width;c.height=r.height;c.getContext('2d').drawImage(r,0,0);r.width=0;
+ if(ED.scan)scanify(c);
+ c.style.width=w*s+'px';c.style.height=h*s+'px';$('edScan').classList.toggle('sel',ED.scan);placeCrop();
+}
+function placeCrop(){const c=$('edCanvas'),W=c.clientWidth,H=c.clientHeight,k=$('edCrop').style,q=ED.crop;
+ k.left=q.x*W+'px';k.top=q.y*H+'px';k.width=q.w*W+'px';k.height=q.h*H+'px'}
+$('edL').onclick=()=>{ED.rot=(ED.rot+270)%360;ED.crop={x:0,y:0,w:1,h:1};drawEd()};
+$('edR').onclick=()=>{ED.rot=(ED.rot+90)%360;ED.crop={x:0,y:0,w:1,h:1};drawEd()};
+$('edScan').onclick=()=>{ED.scan=!ED.scan;drawEd()};
+$('edReset').onclick=()=>{ED.crop={x:0,y:0,w:1,h:1};placeCrop()};
+$('edCancel').onclick=()=>{$('ed').hidden=true;ED=null};
+$('edOk').onclick=()=>{const p=ED.p,q=ED.crop;p.rot=ED.rot;p.scan=ED.scan;p.crop=(q.w>.995&&q.h>.995)?null:{...q};p.thumb=null;$('ed').hidden=true;ED=null;renderMerge()};
+{
+ let drag=null;const box=$('edCrop');
+ box.addEventListener('pointerdown',e=>{e.preventDefault();box.setPointerCapture(e.pointerId);drag={h:e.target.dataset.h||'move',x:e.clientX,y:e.clientY,c:{...ED.crop}}});
+ box.addEventListener('pointermove',e=>{
+  if(!drag)return;const cv=$('edCanvas'),dx=(e.clientX-drag.x)/cv.clientWidth,dy=(e.clientY-drag.y)/cv.clientHeight,o=drag.c,mn=.06;
+  let {x,y,w,h}=o;
+  if(drag.h==='move'){x=Math.min(Math.max(0,o.x+dx),1-o.w);y=Math.min(Math.max(0,o.y+dy),1-o.h)}
+  else{
+   if(drag.h.includes('w')){x=Math.min(Math.max(0,o.x+dx),o.x+o.w-mn);w=o.x+o.w-x}
+   if(drag.h.includes('e')){w=Math.min(Math.max(mn,o.w+dx),1-o.x)}
+   if(drag.h.includes('n')){y=Math.min(Math.max(0,o.y+dy),o.y+o.h-mn);h=o.y+o.h-y}
+   if(drag.h.includes('s')){h=Math.min(Math.max(mn,o.h+dy),1-o.y)}
+  }
+  ED.crop={x,y,w,h};placeCrop();
+ });
+ ['pointerup','pointercancel'].forEach(t=>box.addEventListener(t,()=>drag=null));
+}
+
+/* ---------- shared multi-file selectable grid ---------- */
+// state.files=[{id,name,bytes,doc}], state.sel=Set of "fileId:page"
+let fuid=0;const kill=d=>{try{const r=d&&d.destroy&&d.destroy();r&&r.catch&&r.catch(()=>{})}catch(e){}};
+async function addFiles(k,state,e,after){
+ const list=[...e.target.files];e.target.value='';if(!list.length||!libsOk())return;
+ state.files=state.files||[];state.sel=state.sel||new Set();let added=0;
+ for(const f of list){
+  if(!isPdf(f)){toast('דילגתי על '+f.name+', זה לא PDF');continue}
+  try{const bytes=new Uint8Array(await f.arrayBuffer());const doc=await openPdf(bytes);state.files.push({id:++fuid,name:baseName(f.name),bytes,doc,pl:[]});added++}
+  catch(err){console.error(err);toast('לא הצלחתי לקרוא את '+f.name)}
+ }
+ if(added&&after)after();return added;
+}
+const totalPages=st=>st.files.reduce((n,f)=>n+f.doc.numPages,0);
+function selGrid(k,state){
+ const g=$(k+'Grid'),F=state.files||[];
+ if(!F.length){g.innerHTML='';$(k+'SelBar').hidden=true;$(k+'Go').disabled=true;state.onSel&&state.onSel();return}
+ const multi=F.length>1;
+ g.innerHTML=F.map(f=>(multi?`<div class="ghead" data-f="${f.id}"><span>${esc(f.name)} · ${f.doc.numPages} עמודים</span><span class="row"><button class="btn" data-fa="all">סמן את כל הקובץ</button><button class="btn" data-fa="del">הסרה</button></span></div>`:'')+
+  Array.from({length:f.doc.numPages},(_,i)=>`<div class="pg pick" data-k="${f.id}:${i+1}" role="checkbox" aria-checked="false" tabindex="0"><span class="n">${i+1}</span><div class="th"></div><span class="ck">✓</span></div>`).join('')).join('');
+ F.forEach(f=>{for(let i=1;i<=f.doc.numPages;i++){const n=i,d=f.doc;enqueue(async()=>{if(!state.files.includes(f))return;const c=await renderPage(d,n,200);const s=g.querySelector(`[data-k="${f.id}:${n}"] .th`);s&&!s.firstChild&&s.appendChild(c)})}});
+ const upd=()=>{g.querySelectorAll('.pg').forEach(el=>{const on=state.sel.has(el.dataset.k);el.classList.toggle('on',on);el.setAttribute('aria-checked',on)});
+  $(k+'Count').textContent=`נבחרו ${state.sel.size} מתוך ${totalPages(state)}`+(multi?` · ${F.length} קבצים`:'');$(k+'Go').disabled=!state.sel.size;state.onSel&&state.onSel()};
+ state.upd=upd;
+ const tog=el=>{const n=el.dataset.k;state.sel.has(n)?state.sel.delete(n):state.sel.add(n);upd()};
+ g.onclick=e=>{
+  const fb=e.target.closest('[data-fa]');
+  if(fb){const fid=+fb.closest('.ghead').dataset.f,f=F.find(x=>x.id===fid);
+   if(fb.dataset.fa==='del'){kill(f.doc);state.files=F.filter(x=>x!==f);[...state.sel].forEach(x=>{if(x.startsWith(fid+':'))state.sel.delete(x)});selGrid(k,state);toast('הקובץ הוסר')}
+   else{const keys=Array.from({length:f.doc.numPages},(_,i)=>fid+':'+(i+1)),allOn=keys.every(x=>state.sel.has(x));keys.forEach(x=>allOn?state.sel.delete(x):state.sel.add(x));upd()}
+   return}
+  const el=e.target.closest('.pg');el&&tog(el)};
+ g.onkeydown=e=>{const el=e.target.closest('.pg');if(el&&(e.key===' '||e.key==='Enter')){e.preventDefault();tog(el)}};
+ $(k+'SelBar').hidden=false;
+ $(k+'SelBar').onclick=e=>{const b=e.target.closest('[data-sel]');if(!b)return;state.sel=new Set();if(b.dataset.sel==='all')F.forEach(f=>{for(let i=1;i<=f.doc.numPages;i++)state.sel.add(f.id+':'+i)});upd()};
+ upd();
+}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// selected pages grouped in file order: [{f, pages:[n...]}]
+function selByFile(state){return state.files.map(f=>({f,pages:Array.from({length:f.doc.numPages},(_,i)=>i+1).filter(n=>state.sel.has(f.id+':'+n))}))}
+document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{
+ const k=b.dataset.clear,st=k==='i'?I:k==='s'?S:G;
+ (st.files||[]).forEach(f=>kill(f.doc));st.files=[];st.sel=new Set();
+ $(k+'Status').textContent='';if(k==='i')prog('i','',0);
+ if(k==='g'){G.cur=0;G.page=1;renderSignFiles()}else selGrid(k,st);
+ toast('הקבצים הוסרו. אפשר לבחור קבצים אחרים');
+});
+
+/* ---------- PDF TO IMAGE ---------- */
+const I={files:[],sel:new Set()};chips('iFmt');chips('iDpi');
+$('iPick').onchange=e=>addFiles('i',I,e,()=>{selGrid('i',I);$('iStatus').textContent=''});
+$('iGo').onclick=async()=>{
+ $('iGo').disabled=true;
+ try{
+  const ext=chipVal('iFmt'),type=ext==='png'?'image/png':'image/jpeg',dpi=+chipVal('iDpi'),groups=selByFile(I).filter(x=>x.pages.length),files=[];
+  const total=groups.reduce((n,x)=>n+x.pages.length,0);let k=0;
+  for(const {f,pages} of groups)for(const n of pages){
+   k++;prog('i',`ממיר עמוד ${n} מ ${f.name} (${k} מתוך ${total})`,k/total*100);
+   const page=await f.doc.getPage(n);const base=page.getViewport({scale:1});let sc=dpi/72;const L=Math.max(base.width,base.height)*sc;if(L>5000)sc*=5000/L;
+   const c=await renderPage(f.doc,n,base.width*sc);const b=await toBlob(c,type,.9);c.width=0;files.push([`${f.name}_עמוד_${n}.${ext}`,b]);
+  }
+  if(files.length===1)await save(files[0][0],files[0][1]);
+  else{prog('i','אורז לקובץ ZIP...',100);const z=new JSZip();files.forEach(([n,b])=>z.file(n,b));await save(groups.length===1?`${groups[0].f.name}_תמונות.zip`:'תמונות.zip',await z.generateAsync({type:'blob'}))}
+  prog('i',`מוכן! ${files.length} תמונות`,100);
+ }catch(e){console.error(e);prog('i','משהו השתבש בהמרה. נסה איכות נמוכה יותר.',0)}
+ $('iGo').disabled=false;
+};
+
+/* ---------- SPLIT ---------- */
+const S={files:[],sel:new Set(),order:[],th:new Map()};
+const fileOrderKeys=()=>S.files.flatMap(f=>Array.from({length:f.doc.numPages},(_,i)=>f.id+':'+(i+1))).filter(k=>S.sel.has(k));
+function syncOrder(){S.order=S.order.filter(k=>S.sel.has(k));fileOrderKeys().forEach(k=>{if(!S.order.includes(k))S.order.push(k)})}
+function renderOrder(){
+ syncOrder();const card=$('sOrderCard'),show=chipVal('sMode')==='one'&&S.order.length>1;card.hidden=!show;if(!show)return;
+ const g=$('sOrder'),O=S.order,multi=S.files.length>1;
+ g.innerHTML=O.map((k,i)=>{const [fid,n]=k.split(':'),f=S.files.find(x=>x.id===+fid);
+  return `<div class="pg" data-k="${k}"><span class="n">${i+1}</span>${multi?`<span class="tag">${esc(f.name)}</span>`:''}<div class="th"></div><div class="hint" style="text-align:center;margin:4px 0 0">עמוד ${n}${multi?' מ '+esc(f.name):''}</div><div class="acts" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+  <button class="ib" data-o="first" ${i===0?'disabled':''} aria-label="להתחלה">⇥</button>
+  <button class="ib" data-o="prev" ${i===0?'disabled':''} aria-label="הזזה אחורה">→</button>
+  <button class="ib" data-o="next" ${i===O.length-1?'disabled':''} aria-label="הזזה קדימה">←</button>
+  <button class="ib" data-o="last" ${i===O.length-1?'disabled':''} aria-label="לסוף">⇤</button></div></div>`}).join('');
+ O.forEach(k=>{const put=c=>{const s=g.querySelector(`[data-k="${k}"] .th`);if(s&&!s.firstChild)s.appendChild(c)};
+  if(S.th.has(k)){put(S.th.get(k));return}
+  const [fid,n]=k.split(':'),f=S.files.find(x=>x.id===+fid);enqueue(async()=>{if(!S.files.includes(f))return;const c=await renderPage(f.doc,+n,200);S.th.set(k,c);put(c)})});
+}
+$('sOrder').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const k=b.closest('.pg').dataset.k,O=S.order,i=O.indexOf(k);O.splice(i,1);
+ const a=b.dataset.o;O.splice(a==='first'?0:a==='last'?O.length:a==='prev'?i-1:i+1,0,k);renderOrder()};
+$('sOrderReset').onclick=()=>{S.order=fileOrderKeys();renderOrder()};
+S.onSel=renderOrder;
+chips('sMode',renderOrder);
+$('sPick').onchange=e=>addFiles('s',S,e,()=>{selGrid('s',S);$('sStatus').textContent=''});
+$('sGo').onclick=async()=>{
+ $('sGo').disabled=true;
+ try{
+  const {PDFDocument}=PDFLib,mode=chipVal('sMode'),groups=selByFile(S),libs=new Map();
+  const lib=async f=>libs.get(f)||(libs.set(f,await PDFDocument.load(f.bytes,{ignoreEncryption:true})),libs.get(f));
+  const make=async parts=>{const o=await PDFDocument.create();for(const [f,idx] of parts){(await o.copyPages(await lib(f),idx)).forEach(p=>o.addPage(p))}return o.save({useObjectStreams:true})};
+  const used=groups.filter(x=>x.pages.length),single=S.files.length===1;
+  if(mode==='each'){
+   const out=[];for(const {f,pages} of used)for(const n of pages){$('sStatus').textContent=`מכין עמוד ${n} מ ${f.name}...`;out.push([`${f.name}_עמוד_${n}.pdf`,await make([[f,[n-1]]])])}
+   if(out.length===1)await save(out[0][0],out[0][1]);else{const z=new JSZip();out.forEach(([n,b])=>z.file(n,b));await save(`${single?S.files[0].name+'_':''}עמודים.zip`,await z.generateAsync({type:'blob'}))}
+  }else if(mode==='one'){
+   $('sStatus').textContent='מחבר את העמודים...';syncOrder();
+   const parts=S.order.map(k=>{const [fid,n]=k.split(':');return [S.files.find(x=>x.id===+fid),[+n-1]]});
+   await save(used.length===1?`${used[0].f.name}_חלק.pdf`:'עמודים_נבחרים.pdf',await make(parts));
+  }else{
+   const out=[];let skipped=0;
+   for(const {f,pages} of groups){if(!pages.length)continue;const keep=Array.from({length:f.doc.numPages},(_,i)=>i).filter(i=>!pages.includes(i+1));
+    if(!keep.length){skipped++;continue}$('sStatus').textContent=`מעבד את ${f.name}...`;out.push([`${f.name}_ערוך.pdf`,await make([[f,keep]])])}
+   if(!out.length){toast('אי אפשר למחוק את כל העמודים של קובץ');$('sGo').disabled=false;$('sStatus').textContent='';return}
+   if(skipped)toast(`דילגתי על ${skipped} קבצים שסומנו בהם כל העמודים`);
+   if(out.length===1)await save(out[0][0],out[0][1]);else{const z=new JSZip();out.forEach(([n,b])=>z.file(n,b));await save('קבצים_ערוכים.zip',await z.generateAsync({type:'blob'}))}
+  }
+  $('sStatus').textContent='מוכן!';
+ }catch(e){console.error(e);$('sStatus').textContent='משהו השתבש. ייתכן שאחד הקבצים מוגן בסיסמה.'}
+ $('sGo').disabled=false;
+};
+
+/* ---------- SIGN ---------- */
+const G={page:1,cur:0,files:[]};const CF=()=>G.files[G.cur];let ink='#111111',sig=null,drawn=false;
+const pad=$('pad'),px=pad.getContext('2d');
+function sizePad(){const r=pad.getBoundingClientRect();if(!r.width)return;const d=window.devicePixelRatio||1,W=Math.round(r.width*d),H=Math.round(r.height*d);if(pad.width===W&&pad.height===H)return;pad.width=W;pad.height=H;px.setTransform(d,0,0,d,0,0);drawn=false}
+{
+ let down=false,last=null;const pt=e=>{const r=pad.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ pad.addEventListener('pointerdown',e=>{e.preventDefault();if(!drawn)sizePad();down=true;pad.setPointerCapture(e.pointerId);last=pt(e);px.beginPath();px.arc(last[0],last[1],1.4,0,7);px.fillStyle=ink;px.fill();drawn=true});
+ pad.addEventListener('pointermove',e=>{if(!down)return;const p=pt(e);px.strokeStyle=ink;px.lineWidth=2.8;px.lineCap=px.lineJoin='round';px.beginPath();px.moveTo(...last);px.lineTo(...p);px.stroke();last=p});
+ ['pointerup','pointercancel'].forEach(t=>pad.addEventListener(t,()=>down=false));
+}
+$('padClear').onclick=()=>{px.save();px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pad.width,pad.height);px.restore();drawn=false};
+document.querySelectorAll('[data-ink]').forEach(b=>b.onclick=()=>{ink=b.dataset.ink;document.querySelectorAll('[data-ink]').forEach(c=>c.setAttribute('aria-pressed',c===b))});
+function trim(c){
+ const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,r=0,t=0;
+ for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++)if(d[(y*c.width+i)*4+3]>10){if(i<a)a=i;if(i>r)r=i;if(y<b)b=y;if(y>t)t=y}
+ if(r<a)return null;const o=document.createElement('canvas');o.width=r-a+9;o.height=t-b+9;o.getContext('2d').drawImage(c,a-4,b-4,o.width,o.height,0,0,o.width,o.height);return o;
+}
+function setSig(c,remember){sig=c;$('sigPreview').src=c.toDataURL('image/png');$('sigPreview').hidden=false;
+ if(remember??$('sigRemember').checked){try{localStorage.setItem('pdfToolSig',$('sigPreview').src)}catch(e){}}}
+$('sigUse').onclick=()=>{if(!drawn){toast('קודם חותמים בתוך המסגרת');return}const t=trim(pad);if(!t){toast('קודם חותמים בתוך המסגרת');return}setSig(t);toast('החתימה מוכנה. עכשיו בוחרים עמוד ומוסיפים')};
+$('sigRemember').onchange=e=>{try{if(e.target.checked&&sig)localStorage.setItem('pdfToolSig',sig.toDataURL('image/png'));if(!e.target.checked)localStorage.removeItem('pdfToolSig')}catch(err){}};
+$('sigUpBtn').onclick=()=>$('sigUp').click();
+$('sigUp').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const img=await loadImg(f),s=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+  c.width=img.naturalWidth*s;c.height=img.naturalHeight*s;const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),a=d.data,R=parseInt(ink.slice(1,3),16),Gc=parseInt(ink.slice(3,5),16),B=parseInt(ink.slice(5,7),16);
+  for(let i=0;i<a.length;i+=4){const l=a[i]*.299+a[i+1]*.587+a[i+2]*.114,al=l>165?0:Math.min(255,(165-l)*2.4);a[i]=R;a[i+1]=Gc;a[i+2]=B;a[i+3]=al}
+  x.putImageData(d,0,0);const t=trim(c);if(!t){toast('לא מצאתי חתימה בתמונה');return}setSig(t);toast('החתימה מוכנה');
+ }catch(err){toast('לא הצלחתי לקרוא את התמונה')}
+};
+try{const s=localStorage.getItem('pdfToolSig');if(s){const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);setSig(c,false);$('sigRemember').checked=true};i.src=s}}catch(e){}
+function textCanvas(t){const c=document.createElement('canvas'),x=c.getContext('2d'),f='500 64px Heebo, Arial, sans-serif';x.font=f;const w=Math.ceil(x.measureText(t).width)+16;c.width=w;c.height=90;x.font=f;x.fillStyle=ink;x.textBaseline='middle';x.direction='rtl';x.textAlign='right';x.fillText(t,w-8,46);return c}
+$('gDate').onclick=()=>{const d=new Date();$('gText').value=`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`};
+$('gPick').onchange=e=>addFiles('g',G,e,()=>{renderSignFiles();showPage()});
+function renderSignFiles(){
+ const F=G.files,box=$('gFiles');if(G.cur>=F.length)G.cur=Math.max(0,F.length-1);
+ box.innerHTML=F.map((f,i)=>`<div class="fbar" data-i="${i}"><span class="fname">${esc(f.name)}${f.pl.length?' · ✓ '+f.pl.length:''}</span><span class="row" style="gap:6px">${F.length>1?`<button class="btn${i===G.cur?' sel':''}" data-ga="open">${i===G.cur?'פתוח':'פתיחה'}</button>`:''}<button class="btn" data-ga="del">הסרה</button></span></div>`).join('')+(F.length>1?'<div class="row" style="margin-top:8px"><button class="btn" data-clear="g">הסרת כל הקבצים</button></div>':'');
+ box.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{G.files.forEach(f=>kill(f.doc));G.files=[];G.cur=0;renderSignFiles();toast('הקבצים הוסרו')});
+ const multi=F.length>1;$('gViewCard').hidden=!F.length;$('gGo').disabled=!F.length;
+ $('gFileRow').hidden=!multi;$('gCopyAll').hidden=!multi;$('gCopyHint').hidden=!multi;
+ $('gFileSel').innerHTML=F.map((f,i)=>`<option value="${i}"${i===G.cur?' selected':''}>${esc(f.name)}${f.pl.length?' ✓':''}</option>`).join('');
+ $('gGo').textContent=multi?'שמירת המסמכים החתומים':'שמירת המסמך החתום';
+}
+$('gFiles').onclick=e=>{const b=e.target.closest('[data-ga]');if(!b)return;const i=+b.closest('.fbar').dataset.i;
+ if(b.dataset.ga==='del'){kill(G.files[i].doc);G.files.splice(i,1);if(G.cur>i||G.cur>=G.files.length)G.cur=Math.max(0,G.cur-1);G.page=1;renderSignFiles();if(G.files.length)showPage()}
+ else{G.cur=i;G.page=1;renderSignFiles();showPage()}};
+$('gFileSel').onchange=e=>{G.cur=+e.target.value;G.page=1;renderSignFiles();showPage()};
+$('gCopyAll').onclick=()=>{const src=CF();if(!src.pl.length){toast('קודם מוסיפים חתימה או טקסט בקובץ הזה');return}
+ let n=0,miss=0;G.files.forEach(f=>{if(f===src)return;f.pl=src.pl.filter(p=>{const ok=p.page<=f.doc.numPages;if(!ok)miss++;return ok}).map(p=>({...p}));n++});
+ renderSignFiles();toast(`הועתק ל ${n} קבצים`+(miss?`. ${miss} פריטים לא הועתקו כי אין שם עמוד כזה`:'')+'. אפשר לעבור קובץ קובץ ולתקן')};
+async function showPage(){
+ if(!CF())return;const D=CF().doc;if(G.page>D.numPages)G.page=1;
+ const pv=$('gPv'),w=Math.min(pv.parentElement.clientWidth,820);pv.style.width=w+'px';
+ const c=await renderPage(D,G.page,w*Math.min(2,window.devicePixelRatio||1)),cv=$('gCanvas');cv.width=c.width;cv.height=c.height;cv.getContext('2d').drawImage(c,0,0);
+ $('gPageLbl').textContent=`עמוד ${G.page} מתוך ${D.numPages}`;$('gPrev').disabled=G.page>=D.numPages;$('gNext').disabled=G.page<=1;drawPlaces();
+}
+$('gPrev').onclick=()=>{if(G.page<CF().doc.numPages){G.page++;showPage()}};
+$('gNext').onclick=()=>{if(G.page>1){G.page--;showPage()}};
+function addPlace(c,wFrac){const cv=$('gCanvas'),ar=c.height/c.width*(cv.width/cv.height);CF().pl.push({page:G.page,c,url:c.toDataURL('image/png'),x:.5,y:.72,w:wFrac,h:wFrac*ar});drawPlaces();renderSignFiles()}
+$('gAddSig').onclick=()=>{if(!sig){toast('קודם צריך להכין חתימה בשלב 2');return}addPlace(sig,.28)};
+$('gAddText').onclick=()=>{const t=$('gText').value.trim();if(!t){toast('קודם כותבים טקסט');return}addPlace(textCanvas(t),Math.min(.6,.022*t.length+.06))};
+function drawPlaces(){
+ const pv=$('gPv');pv.querySelectorAll('.place').forEach(e=>e.remove());
+ const PL=CF()?CF().pl:[];PL.forEach((p,i)=>{if(p.page!==G.page)return;const d=document.createElement('div');d.className='place';d.dataset.i=i;
+  d.style.cssText=`left:${p.x*100}%;top:${p.y*100}%;width:${p.w*100}%;height:${p.h*100}%`;
+  const im=document.createElement('img');im.src=p.url;im.alt='';d.appendChild(im);
+  const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','מחיקה');x.onclick=ev=>{ev.stopPropagation();PL.splice(i,1);drawPlaces();renderSignFiles()};d.appendChild(x);
+  const rz=document.createElement('span');rz.className='rz';d.appendChild(rz);pv.appendChild(d);
+  let drag=null;
+  d.addEventListener('pointerdown',ev=>{if(ev.target===x)return;ev.preventDefault();d.setPointerCapture(ev.pointerId);drag={rz:ev.target===rz,sx:ev.clientX,sy:ev.clientY,o:{...p}}});
+  d.addEventListener('pointermove',ev=>{if(!drag)return;const W=pv.clientWidth,H=pv.clientHeight,dx=(ev.clientX-drag.sx)/W,dy=(ev.clientY-drag.sy)/H,o=drag.o;
+   if(drag.rz){const ar=o.h/o.w,nw=Math.min(Math.max(.05,o.w-dx),o.x+o.w);p.x=o.x+o.w-nw;p.w=nw;p.h=nw*ar}
+   else{p.x=Math.min(Math.max(0,o.x+dx),1-o.w);p.y=Math.min(Math.max(0,o.y+dy),1-o.h)}
+   d.style.left=p.x*100+'%';d.style.top=p.y*100+'%';d.style.width=p.w*100+'%';d.style.height=p.h*100+'%'});
+  ['pointerup','pointercancel'].forEach(t=>d.addEventListener(t,()=>drag=null));
+ });
+}
+$('gGo').onclick=async()=>{
+ const todo=G.files.filter(f=>f.pl.length);
+ if(!todo.length){toast('עוד לא הוספת חתימה או טקסט לעמוד');return}
+ $('gGo').disabled=true;$('gStatus').textContent='שומר...';
+ try{
+  const {PDFDocument,degrees}=PDFLib,out=[];
+  for(const f of todo){
+   $('gStatus').textContent=`שומר את ${f.name}...`;
+   const doc=await PDFDocument.load(f.bytes,{ignoreEncryption:true});
+   for(const p of f.pl){
+    const pg=doc.getPage(p.page-1),vp=(await f.doc.getPage(p.page)).getViewport({scale:1});
+    const [X,Y]=vp.convertToPdfPoint(p.x*vp.width,(p.y+p.h)*vp.height);
+    const png=await doc.embedPng(new Uint8Array(await (await toBlob(p.c,'image/png')).arrayBuffer()));
+    pg.drawImage(png,{x:X,y:Y,width:p.w*vp.width,height:p.h*vp.height,rotate:degrees(pg.getRotation().angle)});
+   }
+   out.push([`${f.name}_חתום.pdf`,await doc.save({useObjectStreams:true})]);
+  }
+  if(out.length===1)await save(out[0][0],out[0][1]);
+  else{$('gStatus').textContent='אורז לקובץ ZIP...';const z=new JSZip();out.forEach(([n,b])=>z.file(n,b));await save('מסמכים_חתומים.zip',await z.generateAsync({type:'blob'}))}
+  const skip=G.files.length-todo.length;
+  $('gStatus').textContent='מוכן!'+(skip?` ${skip} קבצים בלי חתימה לא נשמרו.`:'');
+ }catch(e){console.error(e);$('gStatus').textContent='משהו השתבש בשמירה. ייתכן שאחד הקבצים מוגן בסיסמה.'}
+ $('gGo').disabled=false;
+};
+
+/* ---------- DRAW / REDACT ---------- */
+// file: {id,name,kind:'pdf'|'img',bytes,doc,img,ext,pages:n,ops:{page:[op]}}
+const D={files:[],cur:0,page:1,tool:'rect',color:{mark:'#ffe14d',pen:'#e0115f'},w:2,cur_op:null};const DF=()=>D.files[D.cur];
+const COLORS={mark:[['#ffe14d','צהוב'],['#7cf27c','ירוק'],['#ff8ad8','ורוד']],pen:[['#e0115f','אדום'],['#1a3fb5','כחול'],['#111111','שחור']]};
+function dColors(){const t=D.tool;$('dColorRow').hidden=t==='rect';$('dToolHint').textContent=t==='rect'?'גוררים מלבן על מה שרוצים להסתיר.':t==='mark'?'מעבירים את האצבע או העכבר על השורה שרוצים לסמן.':'מציירים חופשי: עיגול, חץ, קו.';
+ if(t==='rect')return;$('dColors').innerHTML=COLORS[t].map(([c,n])=>`<button class="chip" data-c="${c}" aria-pressed="${D.color[t]===c}" style="border-inline-start:14px solid ${c}">${n}</button>`).join(' ')}
+chips('dTool',v=>{D.tool=v;dColors()});chips('dWidth',v=>{D.w=+v});
+$('dColors').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;D.color[D.tool]=b.dataset.c;dColors()};
+$('dPick').onchange=async e=>{
+ const list=[...e.target.files];e.target.value='';if(!list.length||!libsOk())return;
+ for(const f of list){
+  try{
+   if(isPdf(f)){const bytes=new Uint8Array(await f.arrayBuffer());const doc=await openPdf(bytes);D.files.push({id:++fuid,name:baseName(f.name),kind:'pdf',bytes,doc,pages:doc.numPages,ops:{}})}
+   else if(f.type.startsWith('image/')||/\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(f.name)){const img=await loadImg(f);D.files.push({id:++fuid,name:baseName(f.name),kind:'img',img,ext:/png$/i.test(f.type)?'png':'jpg',pages:1,ops:{}})}
+   else toast('סוג קובץ לא נתמך: '+f.name);
+  }catch(err){console.error(err);toast('לא הצלחתי לקרוא את '+f.name)}
+ }
+ dFilesUI();if(DF())dShow();
+};
+const opCount=f=>Object.values(f.ops).reduce((n,a)=>n+a.length,0);
+function dFilesUI(){
+ const F=D.files;if(D.cur>=F.length)D.cur=Math.max(0,F.length-1);const multi=F.length>1;
+ $('dFiles').innerHTML=F.map((f,i)=>`<div class="fbar" data-i="${i}"><span class="fname">${esc(f.name)}${opCount(f)?' · ✓':''}</span><span class="row" style="gap:6px">${multi?`<button class="btn${i===D.cur?' sel':''}" data-da="open">${i===D.cur?'פתוח':'פתיחה'}</button>`:''}<button class="btn" data-da="del">הסרה</button></span></div>`).join('');
+ $('dViewCard').hidden=!F.length;$('dGo').disabled=!F.length;$('dFileRow').hidden=!multi;
+ $('dFileSel').innerHTML=F.map((f,i)=>`<option value="${i}"${i===D.cur?' selected':''}>${esc(f.name)}${opCount(f)?' ✓':''}</option>`).join('');
+ $('dGo').textContent=multi?'שמירת הקבצים':'שמירת הקובץ';
+}
+$('dFiles').onclick=e=>{const b=e.target.closest('[data-da]');if(!b)return;const i=+b.closest('.fbar').dataset.i;
+ if(b.dataset.da==='del'){kill(D.files[i].doc);D.files.splice(i,1);if(D.cur>i||D.cur>=D.files.length)D.cur=Math.max(0,D.cur-1)}else D.cur=i;
+ D.page=1;dFilesUI();if(DF())dShow()};
+$('dFileSel').onchange=e=>{D.cur=+e.target.value;D.page=1;dFilesUI();dShow()};
+async function dRender(f,n,width){
+ if(f.kind==='pdf')return renderPage(f.doc,n,width);
+ const s=width/f.img.naturalWidth,c=document.createElement('canvas');c.width=Math.round(width);c.height=Math.round(f.img.naturalHeight*s);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(f.img,0,0,c.width,c.height);return c;
+}
+async function dShow(){
+ const f=DF();if(!f)return;if(D.page>f.pages)D.page=1;
+ const pv=$('dPv'),w=Math.min(pv.parentElement.clientWidth,820);pv.style.width=w+'px';
+ const c=await dRender(f,D.page,w*Math.min(2,window.devicePixelRatio||1)),cv=$('dCanvas');cv.width=c.width;cv.height=c.height;cv.getContext('2d').drawImage(c,0,0);
+ const ov=$('dOver');ov.width=c.width;ov.height=c.height;
+ $('dPageLbl').textContent=f.pages>1?`עמוד ${D.page} מתוך ${f.pages}`:'';$('dPrev').disabled=D.page>=f.pages;$('dNext').disabled=D.page<=1;
+ $('dPrev').hidden=$('dNext').hidden=f.pages<2;dDraw();
+}
+$('dPrev').onclick=()=>{if(D.page<DF().pages){D.page++;dShow()}};
+$('dNext').onclick=()=>{if(D.page>1){D.page--;dShow()}};
+// draw ops (normalized 0..1) onto a context of size W x H
+function paintOps(x,ops,W,H){
+ for(const o of ops){
+  x.save();
+  if(o.t==='rect'){x.fillStyle='#000';x.fillRect(o.x*W,o.y*H,o.w*W,o.h*H)}
+  else{const pts=o.p;if(!pts.length){x.restore();continue}
+   const lw=(o.t==='mark'?.022:.0035)*o.w*Math.max(W,H)/2;
+   x.lineWidth=Math.max(1,lw);x.lineCap=o.t==='mark'?'butt':'round';x.lineJoin='round';x.strokeStyle=o.c;x.globalAlpha=o.t==='mark'?.42:1;if(o.t==='mark')x.globalCompositeOperation='multiply';
+   x.beginPath();x.moveTo(pts[0][0]*W,pts[0][1]*H);if(pts.length===1)x.lineTo(pts[0][0]*W+.5,pts[0][1]*H);for(const [a,b] of pts)x.lineTo(a*W,b*H);x.stroke()}
+  x.restore();
+ }
+}
+function dDraw(){const ov=$('dOver'),x=ov.getContext('2d'),f=DF();x.clearRect(0,0,ov.width,ov.height);if(!f)return;
+ const ops=(f.ops[D.page]||[]).concat(D.cur_op?[D.cur_op]:[]);paintOps(x,ops,ov.width,ov.height)}
+{
+ const ov=$('dOver');let start=null;
+ const pt=e=>{const r=ov.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
+ ov.addEventListener('pointerdown',e=>{if(!DF())return;e.preventDefault();ov.setPointerCapture(e.pointerId);const p=pt(e);start=p;
+  D.cur_op=D.tool==='rect'?{t:'rect',x:p[0],y:p[1],w:0,h:0}:{t:D.tool,c:D.color[D.tool],w:D.w,p:[p]};dDraw()});
+ ov.addEventListener('pointermove',e=>{if(!D.cur_op)return;const p=pt(e),o=D.cur_op;
+  if(o.t==='rect'){o.x=Math.min(start[0],p[0]);o.y=Math.min(start[1],p[1]);o.w=Math.abs(p[0]-start[0]);o.h=Math.abs(p[1]-start[1])}
+  else if(o.t==='mark'&&o.p.length>1&&e.shiftKey){o.p=[o.p[0],p]}else o.p.push(p);dDraw()});
+ const end=()=>{const o=D.cur_op;if(!o)return;D.cur_op=null;
+  if(o.t!=='rect'||(o.w>.004&&o.h>.004)){(DF().ops[D.page]=DF().ops[D.page]||[]).push(o);dFilesUI()}dDraw()};
+ ov.addEventListener('pointerup',end);ov.addEventListener('pointercancel',end);
+}
+$('dUndo').onclick=()=>{const a=DF()&&DF().ops[D.page];if(a&&a.length){a.pop();dDraw();dFilesUI()}else toast('אין מה לבטל בעמוד הזה')};
+$('dClear').onclick=()=>{const f=DF();if(f&&f.ops[D.page]&&f.ops[D.page].length){f.ops[D.page]=[];dDraw();dFilesUI()}};
+$('dGo').onclick=async()=>{
+ const todo=D.files.filter(opCount);if(!todo.length){toast('עוד לא ציירת כלום');return}
+ $('dGo').disabled=true;
+ try{
+  const {PDFDocument}=PDFLib,out=[];
+  for(const f of todo){
+   $('dStatus').textContent=`שומר את ${f.name}...`;
+   if(f.kind==='img'){
+    const W=f.img.naturalWidth,c=await dRender(f,1,Math.min(W,4000));paintOps(c.getContext('2d'),f.ops[1]||[],c.width,c.height);
+    const png=f.ext==='png';out.push([`${f.name}_מסומן.${png?'png':'jpg'}`,await toBlob(c,png?'image/png':'image/jpeg',.92)]);c.width=0;continue;
+   }
+   const doc=await PDFDocument.load(f.bytes,{ignoreEncryption:true});
+   for(const [k,ops] of Object.entries(f.ops)){
+    if(!ops.length)continue;const n=+k,pg=doc.getPage(n-1),vp=(await f.doc.getPage(n)).getViewport({scale:1});
+    const redact=ops.some(o=>o.t==='rect');
+    if(redact||pg.getRotation().angle%360){
+     let sc=200/72;const L=Math.max(vp.width,vp.height)*sc;if(L>3800)sc*=3800/L;
+     const c=await renderPage(f.doc,n,vp.width*sc);paintOps(c.getContext('2d'),ops,c.width,c.height);
+     const jpg=await doc.embedJpg(new Uint8Array(await (await toBlob(c,'image/jpeg',.9)).arrayBuffer()));c.width=0;
+     doc.removePage(n-1);const np=doc.insertPage(n-1,[vp.width,vp.height]);np.drawImage(jpg,{x:0,y:0,width:vp.width,height:vp.height});
+    }else{
+     const c=document.createElement('canvas');c.width=Math.round(vp.width*2.5);c.height=Math.round(vp.height*2.5);paintOps(c.getContext('2d'),ops,c.width,c.height);
+     const png=await doc.embedPng(new Uint8Array(await (await toBlob(c,'image/png')).arrayBuffer()));c.width=0;
+     const [X,Y]=vp.convertToPdfPoint(0,vp.height);pg.drawImage(png,{x:X,y:Y,width:vp.width,height:vp.height});
+    }
+   }
+   out.push([`${f.name}_מסומן.pdf`,await doc.save({useObjectStreams:true})]);
+  }
+  if(out.length===1)await save(out[0][0],out[0][1]);
+  else{$('dStatus').textContent='אורז לקובץ ZIP...';const z=new JSZip();out.forEach(([n,b])=>z.file(n,b));await save('קבצים_מסומנים.zip',await z.generateAsync({type:'blob'}))}
+  const skip=D.files.length-todo.length;$('dStatus').textContent='מוכן!'+(skip?` ${skip} קבצים בלי ציור לא נשמרו.`:'');
+ }catch(e){console.error(e);$('dStatus').textContent='משהו השתבש בשמירה. ייתכן שהקובץ מוגן בסיסמה.'}
+ $('dGo').disabled=false;
+};
+let lastW=window.innerWidth;window.addEventListener('resize',()=>{if(Math.abs(window.innerWidth-lastW)<40)return;lastW=window.innerWidth;if(!$('t-sign').hidden&&CF())showPage();if(!$('t-draw').hidden&&DF())dShow();if(ED)drawEd()});
+
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
+renderMerge();
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+let type='url',logo=null,downloads=null,toastT;
+const store={get(k,d){try{const v=localStorage.getItem('qrTool_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('qrTool_'+k,JSON.stringify(v))}catch(e){}}};
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
+['ig','wa','waMsg','color','cap'].forEach(k=>{const v=store.get(k,null);if(v!=null)$(k).value=v});
+
+function payload(){
+ if(type==='url'){let u=$('url').value.trim();if(!u)return'';if(!/^[a-z]+:/i.test(u))u='https://'+u;return u}
+ if(type==='ig'){const u=$('ig').value.trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/\/.*$/,'');return u?'https://instagram.com/'+u:''}
+ if(type==='wa'){let n=$('wa').value.replace(/\D/g,'');if(!n)return'';if(n.startsWith('0'))n='972'+n.slice(1);const m=$('waMsg').value.trim();return'https://wa.me/'+n+(m?'?text='+encodeURIComponent(m):'')}
+ if(type==='wifi'){const s=$('ssid').value;if(!s)return'';const e=x=>x.replace(/([\\;,:"])/g,'\\$1'),p=$('pass').value;return`WIFI:T:${p?'WPA':'nopass'};S:${e(s)};${p?'P:'+e(p)+';':''};`}
+ return $('txt').value.trim();
+}
+function matrix(text){
+ const bytes=new TextEncoder().encode(text);let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));
+ const q=qrcode(0,logo?'H':'M');q.addData(bin,'Byte');q.make();
+ const n=q.getModuleCount(),m=[];for(let r=0;r<n;r++){m.push([]);for(let c=0;c<n;c++)m[r].push(q.isDark(r,c))}return m;
+}
+let cur=null;
+function draw(){
+ const text=payload(),c=$('qr');
+ if(!text||!window.qrcode){c.hidden=true;$('qrEmpty').hidden=false;$('qrEmpty').textContent=window.qrcode?'הקוד יופיע כאן':'הכלי לא נטען. רענן את הדף';$('what').textContent='';cur=null;return}
+ let m;try{m=matrix(text)}catch(e){toast('הטקסט ארוך מדי לקוד QR');return}
+ const n=m.length,quiet=4,cap=$('cap').value.trim(),S=1000,cell=Math.floor(S/(n+quiet*2)),off=Math.floor((S-cell*n)/2),capH=cap?110:0;
+ c.width=S;c.height=S+capH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle=$('color').value;
+ for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(m[r][k])x.fillRect(off+k*cell,off+r*cell,cell,cell);
+ if(logo){const L=cell*n*.22,lx=(S-L)/2,pad=cell*.8;x.fillStyle='#fff';x.beginPath();x.roundRect(lx-pad,lx-pad,L+pad*2,L+pad*2,cell);x.fill();
+  const s=Math.min(L/logo.width,L/logo.height);x.drawImage(logo,(S-logo.width*s)/2,(S-logo.height*s)/2,logo.width*s,logo.height*s)}
+ if(cap){x.fillStyle=$('color').value;x.font='700 64px Heebo, Arial, sans-serif';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillText(cap,S/2,S+capH/2-30,S-80)}
+ c.hidden=false;$('qrEmpty').hidden=true;$('what').textContent=type==='wifi'?'רשת: '+$('ssid').value:text;cur={text,m,cap};
+}
+function svg(){
+ const {m,cap}=cur,n=m.length,q=4,W=n+q*2,col=$('color').value,capH=cap?Math.round(W*.11):0;let p='';
+ for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(m[r][k])p+=`M${k+q} ${r+q}h1v1h-1z`;
+ let lg='';
+ if(logo){const L=n*.22,lx=(W-L)/2,pad=.8,lc=document.createElement('canvas');lc.width=logo.width;lc.height=logo.height;lc.getContext('2d').drawImage(logo,0,0);
+  lg=`<rect x="${lx-pad}" y="${lx-pad}" width="${L+pad*2}" height="${L+pad*2}" rx="1" fill="#fff"/><image href="${lc.toDataURL('image/png')}" x="${lx}" y="${lx}" width="${L}" height="${L}" preserveAspectRatio="xMidYMid meet"/>`}
+ const esc=s=>s.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+ const t=cap?`<text x="${W/2}" y="${W+capH*.35}" font-family="Heebo, Arial, sans-serif" font-weight="700" font-size="${capH*.6}" fill="${col}" text-anchor="middle" direction="rtl">${esc(cap)}</text>`:'';
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${W+capH}" width="1000" height="${Math.round(1000*(W+capH)/W)}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${p}" fill="${col}"/>${lg}${t}</svg>`;
+}
+async function save(name,data){
+ const blob=data instanceof Blob?data:new Blob([data]);
+ if(downloads){try{await downloads.save({filename:name,data:blob});toast('נשמר');remember();return}catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='host_unavailable'){toast('באפליקציה הזאת אי אפשר לשמור. פתח את הקישור בדפדפן');return}}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();remember();
+}
+const fname=()=>({url:'qr_קישור',ig:'qr_אינסטגרם',wa:'qr_וואטסאפ',wifi:'qr_wifi',text:'qr_טקסט'}[type]);
+$('dlPng').onclick=()=>{if(!cur){toast('קודם מכניסים קישור');return}$('qr').toBlob(b=>save(fname()+'.png',b),'image/png')};
+$('dlSvg').onclick=()=>{if(!cur){toast('קודם מכניסים קישור');return}save(fname()+'.svg',svg())};
+
+function remember(){
+ const h=store.get('hist',[]).filter(i=>i.text!==cur.text);
+ const label={url:'קישור',ig:'אינסטגרם',wa:'וואטסאפ',wifi:'WiFi',text:'טקסט'}[type];
+ h.unshift({type,label,text:cur.text,f:fields()});store.set('hist',h.slice(0,8));drawHist();
+}
+const fields=()=>Object.fromEntries(['url','ig','wa','waMsg','ssid','pass','txt'].map(k=>[k,$(k).value]));
+function drawHist(){
+ const h=store.get('hist',[]),el=$('hist');el.innerHTML='';
+ if(!h.length){el.innerHTML='<p class="hint" style="margin:0">קודים שתוריד יופיעו כאן לשימוש חוזר.</p>';return}
+ h.forEach(i=>{const b=document.createElement('button'),s=document.createElement('span'),sm=document.createElement('small');s.textContent=i.label;sm.textContent=i.type==='wifi'?i.f.ssid:i.text;b.append(s,sm);
+  b.onclick=()=>{Object.entries(i.f).forEach(([k,v])=>$(k).value=v);setType(i.type)};el.appendChild(b)});
+}
+function setType(t){type=t;document.querySelectorAll('#types .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.t===t));document.querySelectorAll('#t-qr [data-p]').forEach(p=>p.hidden=p.dataset.p!==t);draw()}
+$('types').onclick=e=>{const b=e.target.closest('.chip');if(b)setType(b.dataset.t)};
+document.querySelectorAll('#t-qr input,#t-qr textarea').forEach(i=>i.addEventListener('input',()=>{if(['ig','wa','waMsg','color','cap'].includes(i.id))store.set(i.id,i.value);draw()}));
+$('logoBtn').onclick=()=>$('logo').click();
+$('logo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image();im.onload=()=>{logo=im;$('logoPrev').src=im.src;$('logoPrev').hidden=false;$('logoDel').hidden=false;draw()};im.onerror=()=>toast('לא הצלחתי לקרוא את התמונה');im.src=URL.createObjectURL(f)};
+$('logoDel').onclick=()=>{logo=null;$('logoPrev').hidden=true;$('logoDel').hidden=true;draw()};
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
+drawHist();
+document.fonts&&document.fonts.ready.then(draw);draw();
+}
+</script>
+<script src="shared.js"></script>
+</body>
+</html>
