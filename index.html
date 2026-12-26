@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>כלים: PDF ו QR</title>
+<title>כלים: PDF, מדיה ו QR</title>
 <meta name="claude:search" content="Hebrew toolbox page that combines a PDF tool and a QR code generator under one blue header with tabs. Merge, split, convert PDF to images, sign and draw on PDFs, or build QR codes for links, WhatsApp, Instagram, WiFi or text with color, logo and caption. Everything runs in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -119,9 +119,10 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
 </head>
 <body>
 <header class="band">
- <h1>כלים: PDF ו QR</h1>
+ <h1>כלים: PDF, מדיה ו QR</h1>
  <p>הכל קורה בתוך הטלפון או המחשב שלך, שום קובץ או פרט לא נשלח לשום מקום.</p>
  <nav class="tabs" role="tablist">
+  <button role="tab" data-tab="media" aria-selected="false">מדיה</button>
   <button role="tab" data-tab="merge" aria-selected="true">איחוד</button>
   <button role="tab" data-tab="toimg" aria-selected="false">PDF לתמונה</button>
   <button role="tab" data-tab="split" aria-selected="false">פיצול</button>
@@ -131,6 +132,48 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
  </nav>
 </header>
 <main>
+
+<!-- MEDIA -->
+<section class="tab" id="t-media" hidden>
+ <div class="card">
+  <h2>1. מה לעשות</h2>
+  <div class="row" id="vMode"><button class="chip" data-v="video" aria-pressed="true">הקטנת סרטון</button><button class="chip" data-v="image" aria-pressed="false">הקטנת תמונות</button><button class="chip" data-v="logo" aria-pressed="false">הוספת לוגו</button></div>
+ </div>
+ <div class="card">
+  <h2 id="vFilesTitle">2. הסרטונים</h2>
+  <div class="drop" data-input="vPick" tabindex="0" role="button"><b id="vDropT">בחירת סרטונים</b><small>אפשר לבחור כמה קבצים ביחד</small></div>
+  <input type="file" id="vPick" multiple hidden>
+  <div id="vList"></div>
+ </div>
+ <div class="card" id="vMbCard">
+  <h2>3. גודל מקסימלי לכל סרטון</h2>
+  <div class="row" id="vMb"><button class="chip" data-v="16" aria-pressed="false">16 MB</button><button class="chip" data-v="25" aria-pressed="false">25 MB</button><button class="chip" data-v="50" aria-pressed="true">50 MB</button><button class="chip" data-v="100" aria-pressed="false">100 MB</button></div>
+  <p class="hint" id="vQuality"></p>
+ </div>
+ <div class="card" id="vImgCard" hidden>
+  <h2>3. גודל ואיכות</h2>
+  <div class="lbl">הצלע הארוכה, בפיקסלים</div>
+  <div class="row" id="vSide"><button class="chip" data-v="1080" aria-pressed="false">1080</button><button class="chip" data-v="1600" aria-pressed="false">1600</button><button class="chip" data-v="2048" aria-pressed="true">2048</button><button class="chip" data-v="3000" aria-pressed="false">3000</button></div>
+  <label class="lbl" for="vQ" style="display:block">איכות: <span id="vQL">85</span></label>
+  <input type="range" id="vQ" min="50" max="100" value="85" style="width:100%;height:44px;accent-color:var(--hot)">
+ </div>
+ <label class="sw" id="vAddLogoRow"><input type="checkbox" id="vAddLogo"> להוסיף גם את הלוגו שלי</label>
+ <div class="card" id="vLogoCard" hidden>
+  <h2>הלוגו</h2>
+  <div class="row"><button class="btn sel" id="vLogoBtn">בחירת לוגו</button><img id="vLogoImg" alt="הלוגו שנבחר" class="logoPrev" hidden></div>
+  <input type="file" id="vLogoPick" accept="image/*" hidden>
+  <p class="hint">הכי יפה עם PNG ברקע שקוף. הלוגו נשמר רק במכשיר הזה.</p>
+  <div class="lbl">מיקום</div>
+  <div class="row" id="vCorner"><button class="chip" data-v="br" aria-pressed="true">ימין למטה</button><button class="chip" data-v="bl" aria-pressed="false">שמאל למטה</button><button class="chip" data-v="tr" aria-pressed="false">ימין למעלה</button><button class="chip" data-v="tl" aria-pressed="false">שמאל למעלה</button></div>
+  <label class="lbl" for="vLogoSize" style="display:block">גודל: <span id="vLogoSizeL"></span></label>
+  <input type="range" id="vLogoSize" min="5" max="40" value="15" style="width:100%;height:44px;accent-color:var(--hot)">
+  <label class="lbl" for="vLogoOp" style="display:block">כמה הלוגו בולט: <span id="vLogoOpL"></span></label>
+  <input type="range" id="vLogoOp" min="20" max="100" value="85" style="width:100%;height:44px;accent-color:var(--hot)">
+  <canvas id="vPreview" style="display:block;max-width:100%;max-height:60vh;margin:12px auto 0;border-radius:8px" hidden></canvas>
+ </div>
+ <div><button class="go" id="vGo" disabled>הקטנה</button><div class="status" id="vStatus" role="status"></div><div class="bar"><i id="vProg"></i></div><button class="btn" id="vStop" style="margin-top:10px" hidden>עצירה</button><p class="hint">בזמן העיבוד משאירים את הדף פתוח.</p></div>
+ <div class="card res" id="vRes" hidden><div class="big" id="vSize"></div><div class="hint" id="vSub"></div><div class="row" style="margin-top:12px"><button class="btn sel" id="vShare">שיתוף</button><button class="btn" id="vSave">שמירה</button></div><p class="hint" id="vNote"></p></div>
+</section>
 
 <!-- MERGE -->
 <section class="tab" id="t-merge">
@@ -961,6 +1004,7 @@ drawHist();
 document.fonts&&document.fonts.ready.then(draw);draw();
 }
 </script>
+<script type="module" src="media.js"></script>
 <script src="shared.js"></script>
 </body>
 </html>
