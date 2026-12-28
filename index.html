@@ -21,12 +21,17 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,Arial,sans-serif;overflow-x:clip}
-.band{background:var(--band);color:#fff;padding:clamp(22px,4vw,40px) max(5vw,16px) 0}
-.band h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:800}
+.band{background:var(--band);color:#fff;padding:clamp(16px,3vw,28px) max(5vw,16px) 14px}
+.band h1{margin:0 0 12px;font-size:clamp(22px,4vw,30px);line-height:1.1;font-weight:800}
 .band p{margin:8px 0 16px;color:#c4cdea;max-width:60ch;font-size:15px}
-.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-.tabs button{flex:none;min-height:48px;padding:0 18px;border:0;border-radius:12px 12px 0 0;background:transparent;color:#c4cdea;font:500 16px Heebo,Arial,sans-serif;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;max-width:860px}
+.tabs button{min-height:44px;padding:0 6px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:transparent;color:#dfe5f5;font:500 15px Heebo,Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{background:#fff;color:var(--band);border-color:#fff;font-weight:700}
+footer{max-width:860px;margin:0 auto;padding:0 max(4vw,12px) 32px;color:var(--mute);font-size:14px;text-align:center}
+details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+#vStop[hidden]+.keep{display:none}
+.menu{display:grid;gap:8px;margin-top:10px}.menu .btn{width:100%}
+.pg .th{cursor:pointer}
 main{max-width:860px;margin:0 auto;padding:16px max(4vw,12px) 48px}
 section.tab{display:grid;gap:16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,22px)}
@@ -120,7 +125,6 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
 <body>
 <header class="band">
  <h1>כלים: PDF, מדיה ו QR</h1>
- <p>הכל קורה בתוך הטלפון או המחשב שלך, שום קובץ או פרט לא נשלח לשום מקום.</p>
  <nav class="tabs" role="tablist">
   <button role="tab" data-tab="media" aria-selected="false">מדיה</button>
   <button role="tab" data-tab="merge" aria-selected="true">איחוד</button>
@@ -141,7 +145,7 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
  </div>
  <div class="card">
   <h2 id="vFilesTitle">2. הסרטונים</h2>
-  <div class="drop" data-input="vPick" tabindex="0" role="button"><b id="vDropT">בחירת סרטונים</b><small>אפשר לבחור כמה קבצים ביחד</small></div>
+  <div class="drop" data-input="vPick" tabindex="0" role="button"><b id="vDropT">בחירת סרטונים</b><small>אפשר כמה קבצים</small></div>
   <input type="file" id="vPick" multiple hidden>
   <div id="vList"></div>
  </div>
@@ -162,8 +166,7 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
   <h2>הלוגו</h2>
   <div class="row"><button class="btn sel" id="vLogoBtn">בחירת לוגו</button><img id="vLogoImg" alt="הלוגו שנבחר" class="logoPrev" hidden></div>
   <input type="file" id="vLogoPick" accept="image/*" hidden>
-  <p class="hint">הכי יפה עם PNG ברקע שקוף. הלוגו נשמר רק במכשיר הזה.</p>
-  <div class="lbl">מיקום</div>
+    <div class="lbl">מיקום</div>
   <div class="row" id="vCorner"><button class="chip" data-v="br" aria-pressed="true">ימין למטה</button><button class="chip" data-v="bl" aria-pressed="false">שמאל למטה</button><button class="chip" data-v="tr" aria-pressed="false">ימין למעלה</button><button class="chip" data-v="tl" aria-pressed="false">שמאל למעלה</button></div>
   <label class="lbl" for="vLogoSize" style="display:block">גודל: <span id="vLogoSizeL"></span></label>
   <input type="range" id="vLogoSize" min="5" max="40" value="15" style="width:100%;height:44px;accent-color:var(--hot)">
@@ -171,7 +174,7 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
   <input type="range" id="vLogoOp" min="20" max="100" value="85" style="width:100%;height:44px;accent-color:var(--hot)">
   <canvas id="vPreview" style="display:block;max-width:100%;max-height:60vh;margin:12px auto 0;border-radius:8px" hidden></canvas>
  </div>
- <div><button class="go" id="vGo" disabled>הקטנה</button><div class="status" id="vStatus" role="status"></div><div class="bar"><i id="vProg"></i></div><button class="btn" id="vStop" style="margin-top:10px" hidden>עצירה</button><p class="hint">בזמן העיבוד משאירים את הדף פתוח.</p></div>
+ <div><button class="go" id="vGo" disabled>הקטנה</button><div class="status" id="vStatus" role="status"></div><div class="bar"><i id="vProg"></i></div><button class="btn" id="vStop" style="margin-top:10px" hidden>עצירה</button><p class="hint keep">בזמן העיבוד משאירים את הדף פתוח.</p></div>
  <div class="card res" id="vRes" hidden><div class="big" id="vSize"></div><div class="hint" id="vSub"></div><div class="row" style="margin-top:12px"><button class="btn sel" id="vShare">שיתוף</button><button class="btn" id="vSave">שמירה</button></div><p class="hint" id="vNote"></p></div>
 </section>
 
@@ -179,11 +182,11 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
 <section class="tab" id="t-merge">
  <div class="card">
   <h2>1. קבצים ועמודים</h2>
-  <div class="drop" data-input="mPick" tabindex="0" role="button"><b>הוספת קבצים</b><small>PDF ותמונות. אפשר להוסיף עוד בכל שלב</small></div>
+  <div class="drop" data-input="mPick" tabindex="0" role="button"><b>הוספת קבצים</b><small>PDF ותמונות</small></div>
   <input type="file" id="mPick" accept="application/pdf,image/*,.pdf" multiple hidden>
   <div class="grid" id="mGrid"></div>
   <p class="empty" id="mEmpty">עוד לא נבחרו קבצים</p>
-  <p class="hint" id="mHelp" hidden>↻ סיבוב · ✎ עריכת תמונה (חיתוך, סיבוב, סריקה) · → ← הזזה · ✕ מחיקה</p>
+  <p class="hint" id="mHelp" hidden>לחיצה על עמוד פותחת את הפעולות שלו</p>
  </div>
  <div class="card">
   <h2>2. סידור תמונות בעמוד</h2>
@@ -191,7 +194,6 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
   <div class="row" id="mPer"><button class="chip" data-v="1" aria-pressed="true">אחת</button><button class="chip" data-v="2" aria-pressed="false">שתיים</button><button class="chip" data-v="4" aria-pressed="false">ארבע</button></div>
   <div class="lbl">גודל התמונה בעמוד</div>
   <div class="row" id="mFit"><button class="chip" data-v="margin" aria-pressed="true">עם שוליים</button><button class="chip" data-v="full" aria-pressed="false">כל העמוד</button><button class="chip" data-v="small" aria-pressed="false">קטנה במרכז</button></div>
-  <p class="hint">שתיים בעמוד מתאים לתעודת זהות מקדימה ומאחור. התמונות מתחברות לפי הסדר שלהן ברשימה.</p>
  </div>
  <div class="card">
   <h2>3. גודל ושם</h2>
@@ -215,7 +217,7 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
 <section class="tab" id="t-toimg" hidden>
  <div class="card">
   <h2>1. בחירת קבצי PDF</h2>
-  <div class="drop" data-input="iPick" tabindex="0" role="button"><b>בחירת קבצי PDF</b><small>אפשר כמה קבצים, ולהוסיף עוד בכל שלב. אחר כך מסמנים עמודים</small></div>
+  <div class="drop" data-input="iPick" tabindex="0" role="button"><b>בחירת קבצי PDF</b><small>אפשר כמה קבצים</small></div>
   <input type="file" id="iPick" accept="application/pdf,.pdf" multiple hidden>
   <div class="row" id="iSelBar" style="margin-top:12px" hidden><button class="btn" data-sel="all">סמן הכל</button><button class="btn" data-sel="none">נקה סימון</button><button class="btn" data-clear="i">הסרת כל הקבצים</button><span class="hint" id="iCount" style="margin:0"></span></div>
   <div class="grid" id="iGrid"></div>
@@ -225,7 +227,6 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
   <div class="row" id="iFmt"><button class="chip" data-v="jpg" aria-pressed="true">JPG</button><button class="chip" data-v="png" aria-pressed="false">PNG</button></div>
   <div class="lbl">איכות</div>
   <div class="row" id="iDpi"><button class="chip" data-v="110" aria-pressed="false">רגילה, קובץ קטן</button><button class="chip" data-v="170" aria-pressed="true">גבוהה</button><button class="chip" data-v="300" aria-pressed="false">מקסימלית</button></div>
-  <p class="hint">עמוד אחד יורד כתמונה. כמה עמודים, גם מכמה קבצים, יורדים יחד בקובץ ZIP אחד.</p>
  </div>
  <div><button class="go" id="iGo" disabled>הורדת תמונות</button><div class="status" id="iStatus"></div><div class="bar"><i id="iProg"></i></div></div>
 </section>
@@ -234,7 +235,7 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
 <section class="tab" id="t-split" hidden>
  <div class="card">
   <h2>1. בחירת קבצי PDF</h2>
-  <div class="drop" data-input="sPick" tabindex="0" role="button"><b>בחירת קבצי PDF</b><small>אפשר כמה קבצים, ולהוסיף עוד בכל שלב. אחר כך מסמנים עמודים</small></div>
+  <div class="drop" data-input="sPick" tabindex="0" role="button"><b>בחירת קבצי PDF</b><small>אפשר כמה קבצים</small></div>
   <input type="file" id="sPick" accept="application/pdf,.pdf" multiple hidden>
   <div class="row" id="sSelBar" style="margin-top:12px" hidden><button class="btn" data-sel="all">סמן הכל</button><button class="btn" data-sel="none">נקה סימון</button><button class="btn" data-clear="s">הסרת כל הקבצים</button><span class="hint" id="sCount" style="margin:0"></span></div>
   <div class="grid" id="sGrid"></div>
@@ -246,11 +247,9 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
    <button class="chip" data-v="each" aria-pressed="false">כל עמוד לקובץ נפרד</button>
    <button class="chip" data-v="drop" aria-pressed="false">למחוק אותם ולשמור את השאר</button>
   </div>
-  <p class="hint">עם כמה קבצים: "קובץ אחד" מחבר את כל העמודים שסימנת לקובץ אחד. "למחוק" שומר כל קובץ בנפרד בלי העמודים שסימנת. כמה קבצים יורדים יחד ב ZIP.</p>
  </div>
  <div class="card" id="sOrderCard" hidden>
   <h2>3. סדר העמודים בקובץ</h2>
-  <p class="hint" style="margin-top:0">כך ייראה הקובץ שתוריד. מזיזים עמוד עם החצים. עמוד שמסמנים עכשיו נכנס לסוף.</p>
   <div class="grid" id="sOrder"></div>
   <div class="row" style="margin-top:10px"><button class="btn" id="sOrderReset">חזרה לסדר של הקבצים</button></div>
  </div>
@@ -261,7 +260,7 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
 <section class="tab" id="t-sign" hidden>
  <div class="card">
   <h2>1. בחירת קבצי PDF</h2>
-  <div class="drop" data-input="gPick" tabindex="0" role="button"><b>בחירת קבצי PDF לחתימה</b><small>אפשר כמה קבצים, ולהוסיף עוד בכל שלב</small></div>
+  <div class="drop" data-input="gPick" tabindex="0" role="button"><b>בחירת קבצי PDF לחתימה</b><small>אפשר כמה קבצים</small></div>
   <input type="file" id="gPick" accept="application/pdf,.pdf" multiple hidden>
   <div id="gFiles"></div>
  </div>
@@ -275,19 +274,17 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
    <button class="btn" id="sigUpBtn">תמונה של חתימה</button>
    <input type="file" id="sigUp" accept="image/*" hidden>
   </div>
-  <p class="hint">חותמים באצבע או בעכבר בתוך המסגרת. אפשר גם לצלם חתימה על דף לבן, והרקע יוסר לבד.</p>
   <div class="row" style="margin-top:8px"><button class="btn sel" id="sigUse">שימוש בחתימה הזאת</button><img id="sigPreview" alt="החתימה שנבחרה" hidden></div>
   <label class="sw"><input type="checkbox" id="sigRemember"> לזכור את החתימה במכשיר הזה</label>
-  <div class="lbl">טקסט להוספה (שם, תאריך, תעודת זהות)</div>
-  <div class="row"><input type="text" id="gText" style="flex:1" placeholder="ישראל ישראלי"><button class="btn" id="gDate">תאריך היום</button></div>
+  <details class="more"><summary>הוספת שם או תאריך</summary>
+  <div class="row"><input type="text" id="gText" style="flex:1" placeholder="ישראל ישראלי" aria-label="טקסט להוספה"><button class="btn" id="gDate">תאריך היום</button></div></details>
  </div>
  <div class="card" id="gViewCard" hidden>
   <h2>3. מיקום על הדף</h2>
   <div class="row" id="gFileRow" hidden style="margin-bottom:10px"><span>קובץ:</span><select id="gFileSel" style="flex:1;min-width:0"></select></div>
-  <div class="row"><button class="btn sel" id="gAddSig">הוספת חתימה לעמוד</button><button class="btn" id="gAddText">הוספת הטקסט לעמוד</button><button class="btn" id="gCopyAll" hidden>העתקה לכל הקבצים</button></div>
-  <p class="hint" id="gCopyHint" hidden>"העתקה לכל הקבצים" שמה את החתימות והטקסט של הקובץ הזה באותו מקום ובאותו עמוד בכל שאר הקבצים. אחר כך אפשר לעבור קובץ קובץ ולתקן.</p>
+  <div class="row"><button class="btn sel" id="gAddSig">הוספת חתימה לעמוד</button><button class="btn" id="gAddText">הוספת הטקסט לעמוד</button><button class="btn" id="gCopyAll" hidden>העתקה לכל הקבצים באותו מקום</button></div>
   <p class="hint">גוררים כדי להזיז, העיגול בפינה משנה גודל, ✕ מוחק.</p>
-  <div class="row" style="justify-content:center;margin-top:10px"><button class="ib" id="gNext" style="width:52px" aria-label="העמוד הבא">→</button><span id="gPageLbl"></span><button class="ib" id="gPrev" style="width:52px" aria-label="העמוד הקודם">←</button></div>
+  <div class="row" style="justify-content:center;margin-top:10px"><button class="ib" id="gNext" style="width:52px" aria-label="העמוד הקודם">→</button><span id="gPageLbl"></span><button class="ib" id="gPrev" style="width:52px" aria-label="העמוד הבא">←</button></div>
   <div class="pv" id="gPv"><canvas id="gCanvas"></canvas></div>
  </div>
  <div><button class="go" id="gGo" disabled>שמירת המסמכים החתומים</button><div class="status" id="gStatus"></div></div>
@@ -296,7 +293,7 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
 <section class="tab" id="t-draw" hidden>
  <div class="card">
   <h2>1. בחירת קבצים</h2>
-  <div class="drop" data-input="dPick" tabindex="0" role="button"><b>בחירת קבצי PDF או תמונות</b><small>אפשר כמה קבצים, ולהוסיף עוד בכל שלב</small></div>
+  <div class="drop" data-input="dPick" tabindex="0" role="button"><b>בחירת קבצי PDF או תמונות</b><small>אפשר כמה קבצים</small></div>
   <input type="file" id="dPick" accept="application/pdf,.pdf,image/*" multiple hidden>
   <div id="dFiles"></div>
  </div>
@@ -328,38 +325,36 @@ section#t-qr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start
    <button class="chip" data-t="text" aria-pressed="false">טקסט</button>
   </div>
 
-  <div data-p="url"><label class="f" for="url">הקישור</label><input type="url" id="url" class="ltr" placeholder="https://example.com" inputmode="url"><p class="hint">אפשר להדביק כל קישור: אתר, גלריה, סרטון, טופס, מיקום בוויז.</p></div>
-  <div data-p="ig" hidden><label class="f" for="ig">שם המשתמש באינסטגרם</label><input type="text" id="ig" class="ltr" placeholder="username" autocapitalize="off"><p class="hint">בלי @. הכלי זוכר את השם לפעם הבאה.</p></div>
+  <div data-p="url"><label class="f" for="url">הקישור</label><input type="url" id="url" class="ltr" placeholder="https://example.com" inputmode="url"></div>
+  <div data-p="ig" hidden><label class="f" for="ig">שם המשתמש באינסטגרם</label><input type="text" id="ig" class="ltr" placeholder="username" autocapitalize="off"><p class="hint">בלי @</p></div>
   <div data-p="wa" hidden>
    <label class="f" for="wa">מספר טלפון</label><input type="tel" id="wa" class="ltr" placeholder="050 123 4567" inputmode="tel">
    <label class="f" for="waMsg">הודעה מוכנה (לא חובה)</label><input type="text" id="waMsg" placeholder="היי, אשמח לשמוע פרטים על צילום">
-   <p class="hint">מי שסורק יגיע ישר לשיחה איתך, עם ההודעה כבר כתובה.</p>
   </div>
   <div data-p="wifi" hidden>
    <label class="f" for="ssid">שם הרשת</label><input type="text" id="ssid" class="ltr">
    <label class="f" for="pass">סיסמה</label><input type="text" id="pass" class="ltr" autocomplete="off">
-   <p class="hint">אורחים סורקים ומתחברים בלי להקליד סיסמה.</p>
   </div>
   <div data-p="text" hidden><label class="f" for="txt">הטקסט</label><textarea id="txt"></textarea></div>
 
   <h2 style="margin-top:20px">עיצוב</h2>
   <div class="row"><label for="color">צבע</label><input type="color" id="color" value="#000000">
    <button class="btn" id="logoBtn">לוגו במרכז</button><input type="file" id="logo" accept="image/*" hidden><img class="logoPrev" id="logoPrev" alt="הלוגו" hidden><button class="btn" id="logoDel" hidden>הסרת לוגו</button></div>
-  <p class="hint">צבע כהה על רקע לבן נסרק הכי טוב. לוגו קטן במרכז לא פוגע בסריקה.</p>
   <label class="f" for="cap">כיתוב מתחת לקוד (לא חובה)</label><input type="text" id="cap" placeholder="סרקו לאינסטגרם">
  </div>
 
  <div class="card">
   <div class="qrbox"><canvas id="qr" width="1000" height="1000" hidden></canvas><div class="empty" id="qrEmpty">הקוד יופיע כאן</div></div>
   <div class="what" id="what"></div>
-  <div class="row" style="margin-top:12px"><button class="go" id="dlPng">הורדת תמונה</button><button class="go alt" id="dlSvg">קובץ להדפסה</button></div>
-  <p class="hint">SVG נשאר חד בכל גודל, גם על שלט גדול. בדוק תמיד סריקה אחת עם הטלפון לפני הדפסה.</p>
-  <h2 style="margin-top:18px">קודים אחרונים</h2>
-  <div class="hist" id="hist"></div>
+  <div class="row" style="margin-top:12px"><button class="go" id="dlPng">הורדת תמונה</button><button class="btn" id="dlSvg">קובץ להדפסה (SVG)</button></div>
+  <p class="hint">לפני הדפסה כדאי לסרוק פעם אחת עם הטלפון.</p>
+  <details class="more" style="margin-top:12px"><summary>קודים אחרונים</summary>
+  <div class="hist" id="hist"></div></details>
  </div>
 </section>
 
 </main>
+<footer>הכל קורה בתוך הטלפון או המחשב שלך, שום קובץ לא נשלח לשום מקום.<br>גרסה 01.00.00</footer>
 
 <div class="modal" id="ed" hidden>
  <div class="mbox">
@@ -466,24 +461,26 @@ function thumbFor(p){
  if(p.type==='img'){p.thumb=processImg(p,320);return Promise.resolve(p.thumb)}
  return enqueue(async()=>{p.thumb=await renderPage(M.files[p.file].doc,p.idx+1,200,p.rot);return p.thumb});
 }
+let mOpen=null;
 function renderMerge(){
  const g=$('mGrid'),P=M.pages;
  $('mEmpty').hidden=P.length>0;$('mHelp').hidden=!P.length;$('mGo').disabled=!P.length;$('mRes').hidden=true;
- g.innerHTML=P.map((p,i)=>`<div class="pg" data-id="${p.id}"><span class="n">${i+1}</span><span class="tag">${p.type==='img'?'תמונה':'PDF'}</span><div class="th"></div><div class="acts">
-  <button class="ib" data-a="prev" ${i===0?'disabled':''} aria-label="הזזה אחורה">→</button>
-  <button class="ib" data-a="rot" aria-label="סיבוב">↻</button>
-  <button class="ib" data-a="edit" ${p.type!=='img'?'disabled':''} aria-label="עריכת תמונה">✎</button>
-  <button class="ib" data-a="del" aria-label="מחיקה">✕</button>
-  <button class="ib" data-a="next" ${i===P.length-1?'disabled':''} aria-label="הזזה קדימה">←</button></div></div>`).join('');
+ g.innerHTML=P.map((p,i)=>`<div class="pg" data-id="${p.id}"><span class="n">${i+1}</span><span class="tag">${p.type==='img'?'תמונה':'PDF'}</span><button class="th" type="button" data-a="menu" aria-label="פעולות לעמוד ${i+1}" style="width:100%;border:0;padding:0"></button>${mOpen===p.id?`<div class="menu">
+  <button class="btn" data-a="rot">סיבוב</button>
+  ${p.type==='img'?'<button class="btn" data-a="edit">חיתוך ועריכה</button>':''}
+  ${i>0?'<button class="btn" data-a="prev">הזזה לפני</button>':''}
+  ${i<P.length-1?'<button class="btn" data-a="next">הזזה אחרי</button>':''}
+  <button class="btn" data-a="del">מחיקה</button></div>`:''}</div>`).join('');
  P.forEach(p=>thumbFor(p).then(c=>{const s=g.querySelector(`[data-id="${p.id}"] .th`);if(s&&!s.firstChild)s.appendChild(c)}).catch(()=>{}));
 }
 $('mGrid').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;const id=+b.closest('.pg').dataset.id,P=M.pages,i=P.findIndex(p=>p.id===id),p=P[i];
  const a=b.dataset.a;
- if(a==='del')P.splice(i,1);
+ if(a==='menu'){mOpen=mOpen===id?null:id;renderMerge();return}
+ if(a==='del'){P.splice(i,1);mOpen=null}
  else if(a==='prev'||a==='next'){const j=a==='prev'?i-1:i+1;[P[i],P[j]]=[P[j],P[i]]}
  else if(a==='rot'){p.rot=(p.rot+90)%360;if(p.type==='img')p.crop=null;p.thumb=null}
- else if(a==='edit'){openEditor(p);return}
+ else if(a==='edit'){mOpen=null;renderMerge();openEditor(p);return}
  renderMerge();
 };
 chips('mPer');chips('mFit');chips('mTarget',v=>{target=+v;$('mCustom').value=''});
@@ -752,7 +749,7 @@ function renderSignFiles(){
  box.innerHTML=F.map((f,i)=>`<div class="fbar" data-i="${i}"><span class="fname">${esc(f.name)}${f.pl.length?' · ✓ '+f.pl.length:''}</span><span class="row" style="gap:6px">${F.length>1?`<button class="btn${i===G.cur?' sel':''}" data-ga="open">${i===G.cur?'פתוח':'פתיחה'}</button>`:''}<button class="btn" data-ga="del">הסרה</button></span></div>`).join('')+(F.length>1?'<div class="row" style="margin-top:8px"><button class="btn" data-clear="g">הסרת כל הקבצים</button></div>':'');
  box.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{G.files.forEach(f=>kill(f.doc));G.files=[];G.cur=0;renderSignFiles();toast('הקבצים הוסרו')});
  const multi=F.length>1;$('gViewCard').hidden=!F.length;$('gGo').disabled=!F.length;
- $('gFileRow').hidden=!multi;$('gCopyAll').hidden=!multi;$('gCopyHint').hidden=!multi;
+ $('gFileRow').hidden=!multi;$('gCopyAll').hidden=!multi;
  $('gFileSel').innerHTML=F.map((f,i)=>`<option value="${i}"${i===G.cur?' selected':''}>${esc(f.name)}${f.pl.length?' ✓':''}</option>`).join('');
  $('gGo').textContent=multi?'שמירת המסמכים החתומים':'שמירת המסמך החתום';
 }
